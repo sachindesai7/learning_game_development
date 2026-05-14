@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Real Game — Depth Progression in Roguelike Survivors</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080d16;
+  --surface: #111827;
+  --surface2: #1a2332;
+  --orange: #ff6b35;
+  --purple: #818cf8;
+  --green: #34d399;
+  --red: #f87171;
+  --text: #f9fafb;
+  --muted: #9ca3af;
+  --border: #1f2937;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.6; }
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(8,13,22,0.96); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  height: 52px; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 48px;
+}
+nav .logo { font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange); }
+nav .links { display: flex; gap: 2px; }
+nav .links a { color: var(--muted); text-decoration: none; font-size: 11px; font-weight: 500; padding: 5px 10px; border-radius: 5px; transition: all 0.2s; }
+nav .links a:hover { color: var(--text); background: var(--surface); }
+
+.slide { min-height: 100vh; padding: 80px 64px 64px; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
+.slide-alt { background: linear-gradient(180deg, #0d1520 0%, var(--bg) 100%); }
+.full-bleed { min-height: 100vh; }
+.full-bleed .inner { max-width: 1200px; margin: 0 auto; padding: 88px 64px 64px; }
+
+.tag { font-family: 'Space Grotesk', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--orange); margin-bottom: 14px; }
+h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(36px, 5vw, 60px); font-weight: 700; line-height: 1.1; margin-bottom: 20px; }
+h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(26px, 3.5vw, 44px); font-weight: 700; line-height: 1.15; margin-bottom: 14px; }
+h3 { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+p { color: var(--muted); font-size: 14px; line-height: 1.75; }
+p.lead { font-size: 17px; color: var(--text); opacity: 0.85; max-width: 640px; }
+
+.hl { color: var(--orange); }
+.hl-p { color: var(--purple); }
+.hl-g { color: var(--green); }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+.card-alt { background: var(--surface2); }
+
+.stat { text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 16px; }
+.stat-n { font-family: 'Space Grotesk', sans-serif; font-size: 38px; font-weight: 700; color: var(--orange); line-height: 1; margin-bottom: 6px; }
+.stat-l { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+.chart-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+.chart-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 18px; }
+
+.quote { border-left: 3px solid var(--purple); padding: 14px 18px; background: var(--surface2); border-radius: 0 8px 8px 0; margin: 14px 0; }
+.quote p { font-style: italic; color: var(--text); opacity: 0.88; font-size: 13px; max-width: 100%; }
+.quote .src { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+.badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.b-red { background: rgba(248,113,113,0.15); color: var(--red); }
+.b-green { background: rgba(52,211,153,0.15); color: var(--green); }
+.b-purple { background: rgba(129,140,248,0.15); color: var(--purple); }
+.b-orange { background: rgba(255,107,53,0.15); color: var(--orange); }
+
+.hr { height: 1px; background: var(--border); margin: 28px 0; }
+
+.phases { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--border); border-radius: 12px; overflow: hidden; }
+.phase { background: var(--surface); padding: 22px; }
+.phase:nth-child(2) { background: var(--surface2); }
+.phase-tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange); margin-bottom: 8px; }
+
+.dots { display: flex; gap: 3px; align-items: center; margin-top: 5px; }
+.dot-on { width: 14px; height: 6px; border-radius: 3px; background: var(--orange); }
+.dot-off { width: 14px; height: 6px; border-radius: 3px; background: var(--border); }
+
+.tags-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+
+.ph-box {
+  border: 2px dashed var(--border); border-radius: 8px; padding: 24px 16px;
+  text-align: center; background: var(--surface2); min-height: 140px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+}
+.ph-box .ico { font-size: 26px; opacity: 0.35; }
+.ph-box strong { font-size: 12px; color: var(--muted); }
+.ph-box span { font-size: 11px; color: var(--muted); opacity: 0.7; }
+
+.rec-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.rec-list li { display: flex; gap: 14px; align-items: flex-start; }
+.rec-n { flex-shrink: 0; width: 27px; height: 27px; border-radius: 50%; background: var(--orange); color: #000; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700; margin-top: 1px; }
+.rec-t strong { color: var(--text); font-size: 13px; display: block; margin-bottom: 2px; }
+.rec-t span { color: var(--muted); font-size: 12px; }
+
+.src-note { font-size: 10px; color: var(--muted); opacity: 0.55; margin-top: 6px; }
+
+.icon-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.icon-circle { flex-shrink: 0; width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 8px 14px; border-bottom: 1px solid var(--border); }
+td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+
+footer { text-align: center; padding: 40px 0 20px; color: var(--muted); font-size: 11px; opacity: 0.5; }
+.big-callout { background: linear-gradient(135deg, rgba(129,140,248,0.1), rgba(52,211,153,0.06)); border: 1px solid rgba(129,140,248,0.35); border-radius: 12px; padding: 22px 24px; }
+.callout-nums { display: flex; gap: 28px; margin-bottom: 14px; align-items: flex-end; }
+.callout-num { font-family: 'Space Grotesk',sans-serif; font-size: 48px; font-weight: 700; line-height: 1; }
+.callout-num-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-top: 4px; }
+.insight-note { background: rgba(129,140,248,0.08); border: 1px solid rgba(129,140,248,0.25); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 12px; color: var(--purple); line-height: 1.6; }
+.game-screenshot { display: block; max-width: 100%; width: auto; height: auto; max-height: 320px; margin: 0 auto 14px; border-radius: 8px; }
+
+@media (max-width: 860px) {
+  .grid2, .grid3, .grid4, .phases { grid-template-columns: 1fr; }
+  nav .links { display: none; }
+  .slide, .full-bleed .inner { padding: 76px 24px 40px; }
+}
+@media print {
+  nav { display: none; }
+  .slide, .full-bleed .inner { page-break-after: always; padding-top: 24px; min-height: 0; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">Lila Games — Internal Research · May 2026</span>
+  <div class="links">
+    <a href="#s1">01 The Argument</a>
+    <a href="#s2">02 Revenue</a>
+    <a href="#s3">03 Player Journey</a>
+    <a href="#s4">04 Case Studies</a>
+    <a href="#s5">05 The Formula</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 1 — THE DISCONNECT
+═══════════════════════════════════════════════ -->
+<section id="s1" class="slide">
+  <div class="tag">01 — The Core Argument</div>
+  <h1>The hook gets players in.<br>Depth progression<br>keeps them — and <span class="hl">monetizes them.</span></h1>
+  <p class="lead" style="margin: 22px 0 18px;">
+    Our reference games succeed because they nail two things: an immediately fun core loop that drives UA and early onboarding, and a deep meta-progression system that retains players for months and drives their spending. Meta depth — gear systems, hero collection, gacha layers, skill synergies — is the primary predictor of per-player revenue. Design effort goes to the core loop. This document makes the case for investing equally in the meta-layer.
+  </p>
+  <div style="max-width: 820px; background: rgba(52,211,153,0.07); border: 1px solid rgba(52,211,153,0.28); border-radius: 10px; padding: 14px 18px; margin-bottom: 28px;">
+    <p style="font-size: 13px; max-width: 100%; color: var(--text); opacity: 0.9;"><strong style="color: var(--green);">A note on framing:</strong> Meta depth and active gameplay are independent design dimensions. Archero 2 kept the same action-shooter core as Archero 1, added deeper meta systems, and generated revenue 9× faster at launch. The dimension that consistently tracks with per-player revenue is meta depth. A well-designed core loop paired with a deep meta layer is the strongest combination.</p>
+  </div>
+
+  <div class="grid4" style="max-width: 920px; margin-bottom: 36px;">
+    <div class="stat"><div class="stat-n">$2B+</div><div class="stat-l">Habby portfolio lifetime IAP</div></div>
+    <div class="stat"><div class="stat-n">~65%</div><div class="stat-l">of all IAP revenue generated by top 10% of players — predominantly D30+ meta-gamers</div></div>
+    <div class="stat"><div class="stat-n">+90%</div><div class="stat-l">LTV increase in Archero by optimizing only meta-system unlock timing — zero gameplay changes</div></div>
+    <div class="stat"><div class="stat-n">$139M</div><div class="stat-l">Capybara Go — near-zero active gameplay</div></div>
+  </div>
+
+  <div class="hr" style="max-width:920px;"></div>
+
+  <div style="display:flex; gap: 36px; max-width: 920px;">
+    <div style="flex:1;">
+      <span class="badge b-green" style="margin-bottom:10px;">The hook — drives installs &amp; early engagement</span>
+      <h3>Core Gameplay Loop</h3>
+      <p style="max-width:100%;">The initial action experience — fun within seconds, visually appealing, easy to grasp. This is what gets players to install, start, and share. It is the UA creative and the onboarding. It must be great.</p>
+    </div>
+    <div style="width:1px; background:var(--border); flex-shrink:0;"></div>
+    <div style="flex:1;">
+      <span class="badge b-orange" style="margin-bottom:10px;">The meta-layer — equally critical</span>
+      <h3>Depth Progression Systems</h3>
+      <p style="max-width:100%;">Gear farming, gacha pulls, team/pet/hero collection, skill synergies, rune optimization — the meta-game that players shift into after their first days and that drives months of engagement and IAP spending.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 2 — REVENUE REALITY
+═══════════════════════════════════════════════ -->
+<div id="s2" class="full-bleed slide-alt">
+<div class="inner">
+  <div class="tag">02 — The Revenue Reality</div>
+  <h2>Passive gameplay does not mean<br><span class="hl">less revenue.</span></h2>
+  <p style="max-width: 640px; margin-bottom: 28px;">The highest-velocity IAP milestone ever hit in this genre belongs to Capybara Go — a game with almost no active gameplay — which crossed $100M in under 3 months. The data challenges the assumption that compelling action mechanics are what monetize.</p>
+
+  <div class="grid2" style="gap: 24px; margin-bottom: 20px;">
+    <div class="chart-box">
+      <div class="chart-label">Revenue per Download (ARPU) — More meta-progression depth = more revenue per player</div>
+      <canvas id="arpuChart" height="210"></canvas>
+      <p class="src-note">ARPU: Archero $4 (ThinkingData/AppMagic cited), Survivor.io $6 (calc.: $500M ÷ 80M DL), Wittle Defender ~$10 (est.), Capybara Go $15 (calc.: $139M ÷ 9M DL). Sources: Sensor Tower, AppMagic.</p>
+    </div>
+    <div>
+      <table style="margin-bottom: 18px;">
+        <thead>
+          <tr>
+            <th>Game</th>
+            <th>ARPU (est.)</th>
+            <th>Active Gameplay</th>
+            <th>Days to $100M</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Capybara Go</strong></td>
+            <td><span class="hl-g" style="font-weight:700;">$15</span></td>
+            <td>
+              <div class="dots"><div class="dot-on"></div><div class="dot-off"></div><div class="dot-off"></div><div class="dot-off"></div><div class="dot-off"></div></div>
+            </td>
+            <td style="color:var(--green); font-weight:600;">~90 days ⚡</td>
+          </tr>
+          <tr>
+            <td><strong>Wittle Defender</strong></td>
+            <td><span class="hl-g" style="font-weight:700;">~$10</span></td>
+            <td>
+              <div class="dots"><div class="dot-on"></div><div class="dot-on"></div><div class="dot-off"></div><div class="dot-off"></div><div class="dot-off"></div></div>
+            </td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><strong>Survivor.io</strong></td>
+            <td>$6</td>
+            <td>
+              <div class="dots"><div class="dot-on"></div><div class="dot-on"></div><div class="dot-on"></div><div class="dot-off"></div><div class="dot-off"></div></div>
+            </td>
+            <td>~240 days</td>
+          </tr>
+          <tr>
+            <td><strong>Archero 1</strong></td>
+            <td>$4</td>
+            <td>
+              <div class="dots"><div class="dot-on"></div><div class="dot-on"></div><div class="dot-on"></div><div class="dot-on"></div><div class="dot-off"></div></div>
+            </td>
+            <td>~360 days (A1)</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="quote">
+        <p>"Capybara Go crossed $100M in gross player spending in less than 3 months post-global launch — its peak of <strong>$33.3M in a single month (Dec 2024)</strong> was driven entirely by gear farming, pet optimization, and gacha events. The core 'adventure' loop requires almost no player input."</p>
+        <div class="src">PocketGamer.biz + AppMagic data, February 2025</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background: linear-gradient(135deg, rgba(255,107,53,0.07), rgba(52,211,153,0.04)); border: 1px solid rgba(255,107,53,0.3); border-radius: 12px; padding: 20px 24px;">
+    <div style="display: flex; gap: 24px; align-items: flex-start;">
+      <div style="flex: 2;">
+        <span class="badge b-orange" style="margin-bottom: 10px;">Archero 1 → Archero 2 — Most Instructive Data Point</span>
+        <h3 style="margin-bottom: 8px; font-size: 15px;">Same active gameplay. Deeper meta. 9× faster revenue.</h3>
+        <p style="font-size: 12px; max-width: 100%;">Habby kept the core action-shooter mechanic intact for Archero 2 — same directional movement and dodge-and-shoot feel. What changed: more hero classes with unique skill trees, a deeper gear slot system, seasonal gacha events, guild cooperation, and a larger hero collection pool. Launch result: <strong style="color: var(--text);">$8M in the first 11 days — 9× the revenue pace of Archero 1's equivalent launch window.</strong> Core gameplay stayed the same. Meta depth increased. Revenue followed.</p>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 10px;">
+        <div class="stat"><div class="stat-n" style="color: var(--orange);">9×</div><div class="stat-l">faster revenue vs Archero 1 — same gameplay, more meta</div></div>
+        <div class="stat"><div class="stat-n" style="color: var(--green);">$33.3M</div><div class="stat-l">Capybara Go peak monthly (Dec 2024) — one button per run</div></div>
+      </div>
+    </div>
+    <p class="src-note" style="margin-top: 10px;">Game World Observer / AppMagic</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 3 — THE PLAYER JOURNEY
+═══════════════════════════════════════════════ -->
+<section id="s3" class="slide">
+  <div class="tag">03 — The Player Journey</div>
+  <h2>The shift from <span class="hl">player</span><br>to <span class="hl-p">optimizer</span></h2>
+  <p style="max-width:660px; margin-bottom:28px;">Players enter for the action. Between Day 7 and Day 30, their focus progressively shifts toward meta-systems — gear builds, hero upgrades, gacha pulls. Players who make this transition are the long-term monetization base: industry data shows hybrid-casual ARPPU (revenue per paying user) grows <strong style="color:var(--text);">71% by Day 90</strong> compared to first-purchase levels, reflecting the increasing spend as players engage with progression depth.</p>
+
+  <div class="phases" style="margin-bottom: 24px;">
+    <div class="phase">
+      <div class="phase-tag">Days 1–7 · The Hook</div>
+      <h3>Core gameplay focus</h3>
+      <p style="max-width:100%; font-size:13px;">Players learn mechanics, enjoy the action, unlock basic systems. High D1 engagement driven by novelty and immediate fun.</p>
+      <div style="margin-top:10px; font-size:11px; color:var(--muted);">Community asks: <em style="color:var(--text);">"How do I beat level 10?"</em></div>
+    </div>
+    <div class="phase">
+      <div class="phase-tag">Days 7–30 · The Transition</div>
+      <h3>Meta-systems unlock</h3>
+      <p style="max-width:100%; font-size:13px;">Gear farming begins. Run success is now increasingly determined by pre-battle meta-power, not in-run skill. First IAP wall encountered.</p>
+      <div style="margin-top:10px; font-size:11px; color:var(--muted);">Community asks: <em style="color:var(--text);">"What's the best gear build?"</em></div>
+    </div>
+    <div class="phase">
+      <div class="phase-tag">Day 30+ · The Real Game</div>
+      <h3>Optimization &amp; farming</h3>
+      <p style="max-width:100%; font-size:13px;">Engagement is entirely meta-focused. AFK loot, gacha events, guild cooperation, tier list theorycrafting. Core gameplay is a delivery mechanism.</p>
+      <div style="margin-top:10px; font-size:11px; color:var(--muted);">Community asks: <em style="color:var(--text);">"Best chapter to farm gear essence?"</em></div>
+    </div>
+  </div>
+
+  <div class="grid2" style="gap: 22px;">
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="chart-box">
+        <div class="chart-label">Player Retention Curves — % Still Active</div>
+        <div class="insight-note">⚡ Key insight: Archero and Survivor.io share near-identical core gameplay. Their D30 gap — 11% vs 4% — is explained entirely by Archero's deeper meta-progression layer (6 gear slots, 8 hero slots, talent trees, AFK Patrol). Same game, more meta = 3× better long-term retention.</div>
+        <canvas id="retentionChart" height="200"></canvas>
+        <p class="src-note">Survivor.io + Archero: data.ai via Naavik/Mobilegamer.biz. Industry benchmarks: GameAnalytics 2025.</p>
+      </div>
+      <div class="card">
+        <p style="font-size:13px; max-width:100%;">Archero's meta-layer that drives its superior retention: <span class="hl-p">6 gear slots</span> per hero, <span class="hl-p">8 hero slots</span> in the roster, talent trees, and an <span class="hl-p">AFK Patrol idle system</span> that keeps players earning progress even offline. Survivor.io has none of these — and its D30 retention is 3× lower as a result.</p>
+        <img src="archero_gear.png" alt="Archero 2 — hero equipment screen with 6 gear slots" class="game-screenshot" style="margin-top: 14px;">
+        <p style="font-size:10px; color:var(--muted); text-align:center; margin-top:-10px; margin-bottom:0;">Archero 2 — the 6-slot equipment screen per hero. This meta layer is what separates Archero from shallower competitors in D30+ retention.</p>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="chart-box">
+        <div class="chart-label">Revenue Concentration — Top 10% of players (D30+ meta-gamers) generate ~65% of all IAP</div>
+        <canvas id="spendingChart" height="200"></canvas>
+        <p class="src-note">Swrve / Game Developer / Udonis — industry data across F2P mobile games.</p>
+      </div>
+      <div class="card" style="background:var(--surface2);">
+        <h3 style="font-size:13px; margin-bottom:6px;">D30+ players are the monetization core</h3>
+        <p style="font-size:12px; max-width:100%;">Players who reach Day 30 have made the transition from casual trier to committed meta-gamer — they are the retention core, and their engagement is what the meta-system is built to sustain. AppMagic data shows that by D90, <strong style="color:var(--text);">32% of paying users on iOS have spent $100+</strong>, with ARPPU 71% higher than at first purchase — reflecting increasing spend as players deepen into progression systems.</p>
+        <p class="src-note">AppMagic Monetization Report 2025</p>
+      </div>
+      <div class="big-callout">
+        <div class="callout-nums">
+          <div>
+            <div class="callout-num" style="color:var(--purple);">+33%</div>
+            <div class="callout-num-label">Retention</div>
+          </div>
+          <div style="font-size:32px; color:var(--muted); padding-bottom:8px;">·</div>
+          <div>
+            <div class="callout-num" style="color:var(--green);">+90%</div>
+            <div class="callout-num-label">Player LTV</div>
+          </div>
+        </div>
+        <p style="font-size:13px; max-width:100%;">Achieved in Archero <strong style="color:var(--text);">without changing a single gameplay mechanic.</strong> ThinkingData analyzed when players hit meta-progression walls — gear upgrade limits, hero unlock thresholds — and shifted IAP offer timing to match those moments of "meta readiness." The core game was untouched. Only the meta-system pacing changed.</p>
+        <div style="font-size:11px; color:var(--muted); margin-top:10px; opacity:0.7;">— ThinkingData × Habby case study (Archero)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 4 — CASE STUDIES
+═══════════════════════════════════════════════ -->
+<div id="s4" class="full-bleed slide-alt">
+<div class="inner">
+  <div class="tag">04 — Case Studies</div>
+  <h2>Three games, one constant:<br><span class="hl">meta-progression depth.</span></h2>
+  <p style="max-width:660px; margin-bottom:28px;">These three games sit at very different points on the activity spectrum — from real-time action-shooter to one-button idle. What they share across that range is the same design investment: expansive meta-progression systems. The revenue data follows that constant, not the activity level.</p>
+
+  <div class="grid3" style="gap:18px; margin-bottom:20px; align-items:start;">
+
+    <!-- Archero 2 -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
+        <div>
+          <h3 style="margin-bottom:4px;">Archero 2</h3>
+          <span class="badge b-green">Action-shooter · deep meta</span>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; color:var(--green);">9×</div>
+          <div style="font-size:10px; color:var(--muted);">faster launch vs Archero 1</div>
+        </div>
+      </div>
+      <img src="archero_gear.png" alt="Archero 2 — hero equipment screen" class="game-screenshot">
+      <p style="font-size:10px; color:var(--muted); margin-top:-6px; margin-bottom:10px; text-align:center;">Archero 2 — 6 gear slots per hero, expanded hero classes. Same core gameplay as Archero 1.</p>
+      <table>
+        <tbody>
+          <tr>
+            <td style="color:var(--muted); width:76px; font-size:11px;">Gameplay:</td>
+            <td style="font-size:12px;">Real-time dodge-and-shoot. Same skill-based action as Archero 1. Unchanged.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted); font-size:11px;">Meta:</td>
+            <td style="font-size:12px;"><span style="color:var(--purple);">More hero classes with unique skill trees, deeper gear system, seasonal gacha, guild raids, expanded hero collection.</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted); font-size:11px;">Result:</td>
+            <td style="font-size:12px;"><strong style="color:var(--green);">$8M in first 11 days.</strong> Same gameplay engine. Deeper meta.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="tags-row">
+        <span class="badge b-purple">Hero classes</span>
+        <span class="badge b-purple">6-slot gear</span>
+        <span class="badge b-purple">Skill trees</span>
+        <span class="badge b-purple">Seasonal gacha</span>
+        <span class="badge b-purple">Guild raids</span>
+      </div>
+      <p class="src-note" style="margin-top:10px;">Game World Observer / AppMagic, 2024</p>
+    </div>
+
+    <!-- Wittle Defender -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
+        <div>
+          <h3 style="margin-bottom:4px;">Wittle Defender</h3>
+          <span class="badge b-orange">Auto-battle · minimal input</span>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; color:var(--green);">~$40M</div>
+          <div style="font-size:10px; color:var(--muted);">est. lifetime IAP</div>
+        </div>
+      </div>
+      <img src="wd_screen4.png" alt="Wittle Defender — hero collection screen" class="game-screenshot">
+      <p style="font-size:10px; color:var(--muted); margin-top:-6px; margin-bottom:10px; text-align:center;">Wittle Defender hero roster — up to 100 heroes, each with individual gear &amp; rune config</p>
+      <table>
+        <tbody>
+          <tr>
+            <td style="color:var(--muted); width:76px; font-size:11px;">Gameplay:</td>
+            <td style="font-size:12px;">Select skill cards between waves. Combat resolves automatically.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted); font-size:11px;">Meta:</td>
+            <td style="font-size:12px;"><span style="color:var(--purple);">Pre-battle team assembly (100 heroes), rune set optimization, multi-slot gear per hero, gem upgrades, daily rune shop, guild rune-shard farming.</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="tags-row">
+        <span class="badge b-purple">100 heroes</span>
+        <span class="badge b-purple">Rune sets</span>
+        <span class="badge b-purple">Gear slots</span>
+        <span class="badge b-purple">Skill gems</span>
+        <span class="badge b-purple">Guild rune farm</span>
+        <span class="badge b-purple">Weekly events</span>
+      </div>
+    </div>
+
+    <!-- Capybara Go -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
+        <div>
+          <h3 style="margin-bottom:4px;">Capybara Go!</h3>
+          <span class="badge b-red">Idle · one-button run</span>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; color:var(--green);">$139M</div>
+          <div style="font-size:10px; color:var(--muted);">lifetime IAP · launched Oct 2024</div>
+        </div>
+      </div>
+      <img src="capy_screen2.jpg" alt="Capybara Go — gear upgrade screen" class="game-screenshot">
+      <p style="font-size:10px; color:var(--muted); margin-top:-6px; margin-bottom:10px; text-align:center;">Capybara Go gear upgrade screen — where players spend the majority of their time</p>
+      <table>
+        <tbody>
+          <tr>
+            <td style="color:var(--muted); width:76px; font-size:11px;">Gameplay:</td>
+            <td style="font-size:12px;">Press Travel. Pick 1-of-3 skill cards per level-up. Combat auto-resolves.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted); font-size:11px;">Meta:</td>
+            <td style="font-size:12px;"><span style="color:var(--purple);">Pet stat rolling, gear tier prioritization, mount selection, artifact gacha events, weekly Capy Gacha pulls, crystal mine, alliance buffs.</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="tags-row">
+        <span class="badge b-purple">Gear tiers</span>
+        <span class="badge b-purple">Pet collection</span>
+        <span class="badge b-purple">Stat rolling</span>
+        <span class="badge b-purple">Mount bonuses</span>
+        <span class="badge b-purple">Artifact gacha</span>
+        <span class="badge b-purple">Alliance system</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-label">Meta-Progression Depth vs. Revenue per Download (ARPU) — Deeper systems consistently produce more revenue per player</div>
+    <canvas id="activityChart" height="95"></canvas>
+    <p class="src-note">Meta-progression depth: 1–5 relative scale based on number of distinct progression axes (gear slots, collection systems, gacha layers, idle/AFK loops, skill synergies). ARPU: Archero $4 (ThinkingData/AppMagic cited), Survivor.io $6 (calculated: $500M ÷ 80M downloads), Wittle Defender ~$10 (est.: ~$40M ÷ ~4M lifetime downloads), Capybara Go $15 (calculated: $139M ÷ 9M downloads).</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 5 — THE FORMULA
+═══════════════════════════════════════════════ -->
+<section id="s5" class="slide">
+  <div class="tag">05 — The Formula</div>
+  <h2>Hook + Depth.<br>The <span class="hl">recurring pattern</span><br>behind high-efficiency mobile hits.</h2>
+  <p style="max-width:660px; margin-bottom:28px;">The highest-grossing, longest-running mobile games of the past decade share a consistent structure: a simple, low-friction hook that keeps production scope manageable, paired with a deep meta-progression system that drives retention and monetization for years. The hook handles UA and onboarding. The depth handles everything after that.</p>
+
+  <!-- Habby evolution chart -->
+  <div class="chart-box" style="margin-bottom: 22px;">
+    <div class="chart-label">Habby's deliberate evolution — decreasing active gameplay, increasing meta depth, increasing revenue per player (ARPU)</div>
+    <canvas id="habbyChart" height="100"></canvas>
+    <p class="src-note">Gameplay/meta scores are relative (1–5 scale). ARPU: Archero $4 (cited), Survivor.io $6 (calc.), Wittle Defender ~$10 (est.), Capybara Go $15 (calc.). Design analysis: Mobilegamer.biz, Deconstructor of Fun, AppMagic.</p>
+  </div>
+
+  <div class="grid2" style="gap:22px; margin-bottom:22px;">
+
+    <!-- Long-running games -->
+    <div class="card">
+      <span class="badge b-purple" style="margin-bottom:10px;">The Pattern Holds Across a Decade of Mobile Hits</span>
+      <h3 style="margin-bottom:6px;">Hook + Depth: the formula behind efficient, high-revenue mobile games</h3>
+      <p style="font-size:13px; max-width:100%; margin-bottom:14px;">Games built around a simple, low-production-risk hook — quick to build, easy to UA, fast to validate — consistently reach their highest revenue through a deep meta-progression layer. The simple hook limits production scope. The meta layer drives years of monetization. This is why the pattern recurs across the highest-grossing mobile games of the past decade regardless of genre: the formula is fundamentally about production efficiency paired with long-term retention depth, not about any specific gameplay style. <em style="color:var(--muted);">Games that require complex production even for their hook — competitive multiplayer, AAA mobile — follow different monetization models and different economic realities.</em></p>
+      <table style="margin-bottom:12px;">
+        <thead>
+          <tr>
+            <th>Game</th>
+            <th>Hook</th>
+            <th>Meta depth (Day 30+)</th>
+            <th>Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Summoners War</strong> <span style="color:var(--muted); font-size:10px;">2014</span></td>
+            <td style="font-size:11px;">Element rock-paper-scissors</td>
+            <td style="font-size:11px; color:var(--purple);">Rune farming, 1,000+ monster gacha, speed-tuning</td>
+            <td style="font-size:12px; color:var(--green); font-weight:600;">$2.3B+</td>
+          </tr>
+          <tr>
+            <td><strong>Clash of Clans</strong> <span style="color:var(--muted); font-size:10px;">2012</span></td>
+            <td style="font-size:11px;">Village building &amp; raiding</td>
+            <td style="font-size:11px; color:var(--purple);">Clan war strategy, hero upgrades, army composition</td>
+            <td style="font-size:12px; color:var(--green); font-weight:600;">$7B+</td>
+          </tr>
+          <tr>
+            <td><strong>Monster Strike</strong> <span style="color:var(--muted); font-size:10px;">2013</span></td>
+            <td style="font-size:11px;">Simple pinball mechanic</td>
+            <td style="font-size:11px; color:var(--purple);">Monster evolution, gacha, co-op team building</td>
+            <td style="font-size:12px; color:var(--green); font-weight:600;">$10B+</td>
+          </tr>
+          <tr>
+            <td><strong>Puzzle &amp; Dragons</strong> <span style="color:var(--muted); font-size:10px;">2012</span></td>
+            <td style="font-size:11px;">Match-3 color tiles</td>
+            <td style="font-size:11px; color:var(--purple);">Monster gacha, evolution chains, team synergies</td>
+            <td style="font-size:12px; color:var(--green); font-weight:600;">$2B+</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="display:flex; gap:16px; align-items:flex-start; margin-bottom:14px;">
+        <div style="flex:1;">
+          <img src="sw_runes.jpg" alt="Summoners War — rune management system showing 6-slot hex wheel" class="game-screenshot" style="margin-bottom:6px;">
+          <p style="font-size:10px; color:var(--muted); text-align:center;">Summoners War's rune system — 6 slots per monster, hundreds of stat combinations. This single meta system has driven engagement for 10+ years.</p>
+        </div>
+        <div style="flex:1; align-self:center;">
+          <div class="insight-note" style="margin-bottom:0;">📊 Fact check: Mobile games with strong gameplay but no meta-progression layer (Flappy Bird, Alto's Odyssey, Monument Valley) generate a fraction of the revenue of comparable F2P games with deep progression — despite sometimes higher initial download counts. On mobile F2P, the depth layer is the business model.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Casual audience -->
+    <div class="card">
+      <span class="badge b-green" style="margin-bottom:10px;">Target Audience Reality</span>
+      <h3 style="margin-bottom:14px;">These games serve casual relaxers,<br>not hardcore players</h3>
+
+      <div class="icon-row">
+        <div class="icon-circle" style="background:rgba(52,211,153,0.12);">😌</div>
+        <div>
+          <strong style="font-size:13px; color:var(--text); display:block; margin-bottom:2px;">Relaxation over challenge</strong>
+          <p style="font-size:12px; max-width:100%;">Core demographic: adults 25–44, playing 15–30 min during commutes or breaks. They want to de-stress, not prove skill. Auto-battle removes the anxiety of failure. Difficulty is never about reflexes — it's about power level, which is solved by the meta-game.</p>
+        </div>
+      </div>
+      <div class="icon-row">
+        <div class="icon-circle" style="background:rgba(129,140,248,0.12);">⚡</div>
+        <div>
+          <strong style="font-size:13px; color:var(--text); display:block; margin-bottom:2px;">Instant and frequent micro-rewards</strong>
+          <p style="font-size:12px; max-width:100%;">Daily login bonuses, mission completions, AFK loot collection, event rewards, level-up gifts — the dopamine loop fires every few minutes without requiring sustained attention.</p>
+        </div>
+      </div>
+      <div class="icon-row">
+        <div class="icon-circle" style="background:rgba(255,107,53,0.12);">📈</div>
+        <div>
+          <strong style="font-size:13px; color:var(--text); display:block; margin-bottom:2px;">Progress without skill mastery</strong>
+          <p style="font-size:12px; max-width:100%;">Players want their character to get stronger over time — they do not want to develop personal skill. The meta-game delivers this exactly: numbers go up, new content unlocks, and builds improve with time investment, not mechanical practice.</p>
+        </div>
+      </div>
+      <div class="icon-row" style="margin-bottom:0;">
+        <div class="icon-circle" style="background:rgba(52,211,153,0.12);">🤝</div>
+        <div>
+          <strong style="font-size:13px; color:var(--text); display:block; margin-bottom:2px;">Social engagement on their schedule</strong>
+          <p style="font-size:12px; max-width:100%;">Guilds, tier lists, community builds, co-op events — social proof and collaboration centered on the meta-game, not on real-time skill performance.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The Principle -->
+  <div style="background: rgba(129,140,248,0.07); border: 1px solid rgba(129,140,248,0.25); border-radius: 10px; padding: 18px 22px; margin-bottom: 22px;">
+    <h3 style="font-size: 14px; color: var(--purple); margin-bottom: 8px;">The finding</h3>
+    <p style="font-size: 13px; max-width: 100%;">Meta depth and active gameplay are independent design dimensions — a game can have either, both, or neither. What the data above consistently shows is that meta depth is the dimension that drives per-player revenue, across games with very different activity levels. Games that invest in both a strong core loop and a deep meta layer reach the highest LTV. The meta layer is where that investment is most often missing at the prototype stage — and that is what these recommendations address.</p>
+  </div>
+
+  <!-- Recommendations -->
+  <div class="card" style="border-color:rgba(255,107,53,0.35); background: linear-gradient(135deg, var(--surface) 0%, rgba(255,107,53,0.04) 100%);">
+    <h3 style="color:var(--orange); margin-bottom:16px;">What this means for our prototypes</h3>
+    <ul class="rec-list">
+      <li>
+        <div class="rec-n">1</div>
+        <div class="rec-t">
+          <strong>Design the meta alongside the core loop</strong>
+          <span>A prototype pitch should answer both: how does the core gameplay feel? And: what do players farm, collect, and optimize after week one? Both layers deserve a thought-out answer before a prototype moves forward.</span>
+        </div>
+      </li>
+      <li>
+        <div class="rec-n">2</div>
+        <div class="rec-t">
+          <strong>Keep the hook simple and 15-seconds-to-fun</strong>
+          <span>The initial gameplay needs to be immediately legible and satisfying. It is your UA creative and your onboarding. It does not need mechanical depth — Capybara Go proves that conclusively.</span>
+        </div>
+      </li>
+      <li>
+        <div class="rec-n">3</div>
+        <div class="rec-t">
+          <strong>Let complexity live in the meta, not in execution</strong>
+          <span>This audience wants to feel strategically smart — about their build, their team composition, their gear choices — not mechanically skilled. Auto-battle and AFK systems are not shortcuts; they are correct design decisions for casual players.</span>
+        </div>
+      </li>
+      <li>
+        <div class="rec-n">4</div>
+        <div class="rec-t">
+          <strong>Reward constantly, not rarely</strong>
+          <span>Design a reward trigger every 3–5 minutes of play: mission completions, item drops, daily streaks, event milestones. The retention loop for this audience runs on frequent, small dopamine hits — not occasional big unlocks.</span>
+        </div>
+      </li>
+      <li>
+        <div class="rec-n">5</div>
+        <div class="rec-t">
+          <strong>Plan LiveOps on Day 1</strong>
+          <span>D30+ retention — where the revenue is — requires a constant content cadence: limited-time events, rotating gacha, battle passes, seasonal challenges. This is not a post-launch add-on; it is the monetization engine and must be in the production plan from the start.</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <footer>
+    Prepared for internal use — Lila Games, May 2026<br>
+    Elie Setbon · elie@lilagames.com<br>
+    Sources: Sensor Tower · AppMagic · Naavik · Deconstructor of Fun · GameAnalytics · ThinkingData · PocketGamer · Mobilegamer.biz · Gamigion · Game World Observer · Swrve · Udonis
+  </footer>
+</section>
+
+<script>
+Chart.defaults.color = '#9ca3af';
+Chart.defaults.borderColor = '#1f2937';
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 11;
+
+// ── ARPU Chart ─────────────────────────────────────────────────
+new Chart(document.getElementById('arpuChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Capybara Go\n(minimal gameplay)', 'Wittle Defender*\n(low gameplay)', 'Survivor.io\n(medium gameplay)', 'Archero 1\n(high gameplay)'],
+    datasets: [{
+      data: [15, 10, 6, 4],
+      backgroundColor: ['#ff6b35','#ff9250','#818cf8','#6b7280'],
+      borderRadius: 6, borderWidth: 0,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: c => ` $${c.raw} revenue per download (ARPU)` } }
+    },
+    scales: {
+      x: { grid: { color: '#1f2937' }, ticks: { callback: v => `$${v}` }, title: { display: true, text: 'Revenue per Download / ARPU ($)', color: '#9ca3af', font: { size: 10 } } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Retention Chart ────────────────────────────────────────────
+new Chart(document.getElementById('retentionChart'), {
+  type: 'line',
+  data: {
+    labels: ['Day 1', 'Day 7', 'Day 30'],
+    datasets: [
+      { label: 'Archero', data: [49,23,11], borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,0.08)', fill: true, tension: 0.4, pointRadius: 5, borderWidth: 2 },
+      { label: 'Survivor.io', data: [44,15,4], borderColor: '#ff6b35', backgroundColor: 'rgba(255,107,53,0.08)', fill: true, tension: 0.4, pointRadius: 5, borderWidth: 2 },
+      { label: 'Industry Top 25%', data: [28,8,3], borderColor: '#34d399', backgroundColor: 'transparent', borderDash: [5,3], tension: 0.4, pointRadius: 4, borderWidth: 1.5 },
+      { label: 'Industry Median', data: [20,4,2], borderColor: '#6b7280', backgroundColor: 'transparent', borderDash: [3,3], tension: 0.4, pointRadius: 4, borderWidth: 1 }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 14 } },
+      tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.raw}% still active` } }
+    },
+    scales: {
+      y: { grid: { color: '#1f2937' }, ticks: { callback: v => `${v}%` }, min: 0, max: 60 },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Spending Concentration Donut ───────────────────────────────
+new Chart(document.getElementById('spendingChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Top 1% — D30+ power spenders', 'Top 2–10% — D30+ engaged players', 'Bottom 90% — casual / churned'],
+    datasets: [{
+      data: [30, 35, 35],
+      backgroundColor: ['#ff6b35','#ffaa6b','#374151'],
+      borderWidth: 0, hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    cutout: '65%',
+    plugins: {
+      legend: { display: true, position: 'right', labels: { boxWidth: 10, padding: 10, font: { size: 10 } } },
+      tooltip: { callbacks: { label: c => ` ${c.label}: ${c.raw}% of IAP revenue` } }
+    }
+  }
+});
+
+// ── Meta Depth vs Revenue (Slide 4) ────────────────────────────
+new Chart(document.getElementById('activityChart'), {
+  type: 'line',
+  data: {
+    labels: ['Archero 1\n(gear + heroes)', 'Survivor.io\n(pets + equipment)', 'Wittle Defender\n(100 heroes + rune sets)', 'Capybara Go\n(gacha + pets + gear tiers)'],
+    datasets: [
+      {
+        label: 'Meta-Progression Depth (1–5)',
+        data: [2, 3, 4, 5],
+        borderColor: '#818cf8',
+        backgroundColor: 'rgba(129,140,248,0.09)',
+        yAxisID: 'y1', tension: 0.45, fill: true,
+        pointRadius: 6, pointBackgroundColor: '#818cf8', borderWidth: 2.5,
+      },
+      {
+        label: 'Revenue per Download / ARPU ($)',
+        data: [4, 6, 10, 15],
+        borderColor: '#34d399',
+        backgroundColor: 'rgba(52,211,153,0.07)',
+        yAxisID: 'y2', tension: 0.45, fill: true,
+        pointRadius: 6, pointBackgroundColor: '#34d399', borderWidth: 2.5,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 14 } },
+      tooltip: {
+        callbacks: {
+          label: c => c.datasetIndex === 0
+            ? ` Meta depth: ${c.raw}/5`
+            : ` ARPU: $${c.raw}`
+        }
+      }
+    },
+    scales: {
+      y1: {
+        position: 'left', grid: { color: '#1f2937' }, min: 0, max: 6,
+        title: { display: true, text: 'Meta-Progression Depth', color: '#818cf8', font: { size: 10 } },
+        ticks: { callback: v => ({ 0:'', 1:'Minimal', 2:'Light', 3:'Medium', 4:'Deep', 5:'Very Deep', 6:'' })[v] ?? '', color: '#818cf8' }
+      },
+      y2: {
+        position: 'right', grid: { display: false }, min: 0, max: 20,
+        title: { display: true, text: 'Revenue per Download / ARPU ($)', color: '#34d399', font: { size: 10 } },
+        ticks: { callback: v => `$${v}`, color: '#34d399' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Habby Evolution Chart (Slide 5) ───────────────────────────
+new Chart(document.getElementById('habbyChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Archero (2019)', 'Survivor.io (2022)', 'Wittle Defender (2024)', 'Capybara Go (2024)'],
+    datasets: [
+      {
+        label: 'Active Gameplay Intensity (1–5)',
+        data: [4, 3, 2, 1],
+        backgroundColor: 'rgba(248,113,113,0.6)',
+        yAxisID: 'y', borderRadius: 4, borderWidth: 0,
+      },
+      {
+        label: 'Meta-Progression Depth (1–5)',
+        data: [3, 4, 4, 5],
+        backgroundColor: 'rgba(129,140,248,0.6)',
+        yAxisID: 'y', borderRadius: 4, borderWidth: 0,
+      },
+      {
+        type: 'line',
+        label: 'Revenue per Download / ARPU ($)',
+        data: [4, 6, 10, 15],
+        borderColor: '#34d399',
+        backgroundColor: 'rgba(52,211,153,0.1)',
+        yAxisID: 'y2',
+        pointRadius: 6, pointBackgroundColor: '#34d399',
+        fill: false, tension: 0.3, borderWidth: 2,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 14 } }
+    },
+    scales: {
+      y: {
+        position: 'left', grid: { color: '#1f2937' }, min: 0, max: 6,
+        title: { display: true, text: 'Relative Scale (1–5)', color: '#9ca3af', font: { size: 10 } }
+      },
+      y2: {
+        position: 'right', grid: { display: false }, min: 0, max: 20,
+        title: { display: true, text: 'Revenue per Download / ARPU ($)', color: '#34d399', font: { size: 10 } },
+        ticks: { callback: v => `$${v}`, color: '#34d399' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+</body>
+</html>
