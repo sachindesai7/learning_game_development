@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meta Progression Reference — Lila Games</title>
+  <style>
+    :root {
+      --bg: #0a0a14;
+      --surface: #12121e;
+      --surface2: #1a1a2a;
+      --border: #252538;
+      --text: #dde6ff;
+      --muted: #7a84a0;
+      --accent: #7060e0;
+      --accent2: #4090e0;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.6; }
+
+    /* NAV */
+    .top-nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,20,0.97); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px; display: flex; align-items: center;
+      overflow-x: auto; height: 46px; gap: 0;
+    }
+    .top-nav a {
+      color: var(--muted); text-decoration: none; font-size: 11.5px;
+      font-weight: 600; padding: 0 13px; height: 46px;
+      display: flex; align-items: center; white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s; letter-spacing: 0.02em;
+    }
+    .top-nav a:hover { color: var(--text); border-bottom-color: var(--accent); }
+
+    /* PAGE HEADER */
+    .page-header {
+      background: linear-gradient(135deg, #0d0d1e 0%, #18103e 50%, #0d1a30 100%);
+      padding: 52px 52px 44px; border-bottom: 1px solid var(--border);
+    }
+    .page-header .eyebrow {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em;
+      color: var(--accent); text-transform: uppercase; margin-bottom: 12px;
+    }
+    .page-header h1 {
+      font-size: 2.3rem; font-weight: 800; line-height: 1.2; margin-bottom: 12px;
+      background: linear-gradient(135deg, #fff 0%, #b8ccff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .page-header .subtitle {
+      color: var(--muted); font-size: 0.95rem; max-width: 620px; line-height: 1.65;
+    }
+    .tag-row { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+    .tag {
+      display: inline-block; padding: 4px 10px; border-radius: 4px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+    }
+    .tag-p { background: rgba(112,96,224,0.18); color: #a090f0; border: 1px solid rgba(112,96,224,0.28); }
+    .tag-b { background: rgba(64,144,224,0.15); color: #7eb8f8; border: 1px solid rgba(64,144,224,0.25); }
+    .tag-g { background: rgba(232,184,64,0.13); color: #e0c050; border: 1px solid rgba(232,184,64,0.25); }
+
+    /* SECTION WRAPPERS */
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 44px 52px; }
+    .wrap-game { max-width: 1160px; margin: 0 auto; padding: 0 52px 56px; }
+    hr.div { border: none; border-top: 1px solid var(--border); }
+
+    /* SECTION HEADERS */
+    .eyebrow-sm {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+    }
+    .sec-heading { font-size: 1.75rem; font-weight: 800; color: #fff; margin-bottom: 8px; line-height: 1.25; }
+    .sec-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 36px; }
+
+    /* INTRO LOOP */
+    .loop {
+      display: flex; align-items: center; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 22px 28px; margin: 28px 0; overflow-x: auto; gap: 0;
+    }
+    .ls { display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1; min-width: 90px; }
+    .ls .ico {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(112,96,224,0.18); border: 1px solid rgba(112,96,224,0.35);
+      display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 7px;
+    }
+    .ls .lbl { font-size: 0.75rem; font-weight: 600; color: var(--text); margin-bottom: 1px; }
+    .ls .sub { font-size: 0.68rem; color: var(--muted); }
+    .la { flex-shrink: 0; width: 28px; text-align: center; color: var(--muted); font-size: 18px; }
+
+    /* INTRO BOXES */
+    .intro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+    .ib { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+    .ib .il { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 7px; }
+    .ib h3 { font-size: 0.9rem; font-weight: 700; color: var(--text); margin-bottom: 7px; }
+    .ib p { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+
+    /* GAME CARD */
+    .game-card {
+      border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; background: var(--surface);
+    }
+    .gh {
+      border-left: 4px solid var(--gc, var(--accent));
+      padding: 22px 30px; display: flex; align-items: flex-start;
+      gap: 20px; background: var(--surface2); border-bottom: 1px solid var(--border);
+    }
+    .gh .gtb { flex: 1; }
+    .gh h2 { font-size: 1.4rem; font-weight: 800; color: #fff; margin-bottom: 5px; }
+    .gm { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 11.5px; color: var(--muted); }
+    .gm strong { color: var(--text); }
+    .gtags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+    .gtag {
+      display: inline-block; padding: 2px 7px; border-radius: 3px;
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid rgba(255,255,255,0.09);
+    }
+    .rev { display: flex; flex-direction: column; align-items: flex-end; text-align: right; flex-shrink: 0; }
+    .rev .ra { font-size: 1.35rem; font-weight: 800; color: var(--gc, var(--accent)); }
+    .rev .rl { font-size: 10px; color: var(--muted); white-space: nowrap; }
+
+    /* GAME BODY */
+    .gb { display: grid; grid-template-columns: 1.15fr 1fr; }
+    .sc { padding: 26px 30px; border-right: 1px solid var(--border); }
+    .mc { padding: 26px 26px; display: flex; flex-direction: column; }
+    .ct {
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+
+    /* SYSTEMS */
+    .si { margin-bottom: 17px; }
+    .si:last-child { margin-bottom: 0; }
+    .sn { font-size: 0.82rem; font-weight: 700; color: var(--gc, var(--accent)); margin-bottom: 3px; }
+    .sd { font-size: 0.8rem; color: #b0bcd8; line-height: 1.55; }
+
+    /* MONETIZATION */
+    .mi { display: flex; gap: 9px; margin-bottom: 11px; align-items: flex-start; }
+    .mi:last-child { margin-bottom: 0; }
+    .md { width: 5px; height: 5px; border-radius: 50%; background: var(--gc, var(--accent)); flex-shrink: 0; margin-top: 7px; }
+    .mt { font-size: 0.78rem; color: #a8b4d0; line-height: 1.55; }
+    .mt strong { color: var(--text); font-weight: 600; }
+    .mc-foot { padding-top: 8px; margin-top: 10px; font-size: 0.72rem; color: var(--muted); line-height: 1.5; border-top: 1px solid var(--border); }
+    .mon-imgs { margin-top: 14px; }
+    .mon-img { display: block; width: auto; max-width: 100%; max-height: 180px; margin: 0 auto; border-radius: 7px; object-fit: contain; }
+
+    /* BOND */
+    .bond {
+      border-top: 1px solid var(--border); padding: 14px 26px;
+      display: flex; align-items: center; gap: 16px; background: rgba(0,0,0,0.12);
+    }
+    .bl { min-width: 155px; }
+    .bl .blab { font-size: 9.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+    .bl .btit { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+    .bdots { display: flex; gap: 4px; }
+    .bdot { width: 9px; height: 9px; border-radius: 2px; }
+    .bdot.on { background: var(--gc, var(--accent)); }
+    .bdot.off { background: var(--border); }
+    .bdesc { font-size: 0.75rem; color: var(--muted); flex: 1; line-height: 1.45; }
+
+    /* INSIGHT */
+    .insight {
+      margin: 0 30px 26px;
+      background: rgba(112,96,224,0.07); border: 1px solid rgba(112,96,224,0.2);
+      border-left: 3px solid var(--accent); border-radius: 8px; padding: 13px 17px;
+    }
+    .insight .ilab { font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 5px; }
+    .insight p { font-size: 0.79rem; color: var(--text); line-height: 1.55; }
+
+    /* GAME IMAGE */
+    .gimg { display: block; max-width: 100%; width: auto; height: auto; max-height: 200px; margin: 0 auto 16px; border-radius: 7px; object-fit: contain; }
+    .gimg-pair { display: flex; gap: 8px; margin-bottom: 16px; }
+    .gimg-pair .gimg { flex: 1 1 0; min-width: 0; max-height: 160px; max-width: none; margin: 0; }
+
+    /* COMPARISON TABLE */
+    .ctab { width: 100%; border-collapse: collapse; font-size: 0.79rem; margin-top: 14px; }
+    .ctab th { text-align: left; padding: 9px 14px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); background: var(--surface2); border-bottom: 1px solid var(--border); }
+    .ctab td { padding: 9px 14px; border-bottom: 1px solid rgba(37,37,56,0.7); color: #a4b0cc; vertical-align: top; }
+    .ctab tr:last-child td { border-bottom: none; }
+    .ctab .gc2 { font-weight: 600; color: var(--text); }
+
+    /* PATTERNS GRID */
+    .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 6px; }
+    .pc { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .pc .pi { font-size: 26px; margin-bottom: 10px; display: block; }
+    .pc h3 { font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 7px; }
+    .pc p { font-size: 0.77rem; color: var(--muted); line-height: 1.6; }
+    .pex { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+    .px { font-size: 9.5px; padding: 2px 6px; border-radius: 3px; background: rgba(112,96,224,0.12); color: #9880f0; font-weight: 600; border: 1px solid rgba(112,96,224,0.2); }
+
+    /* PRINCIPLES */
+    .pgrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+    .pcard { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; gap: 14px; align-items: flex-start; }
+    .pnum { font-size: 1.9rem; font-weight: 900; color: rgba(112,96,224,0.28); line-height: 1; flex-shrink: 0; min-width: 34px; }
+    .pcard h3 { font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .pcard p { font-size: 0.77rem; color: var(--muted); line-height: 1.6; }
+
+    /* SOURCES */
+    .sources { background: var(--surface); border-top: 1px solid var(--border); padding: 36px 52px; }
+    .sources h3 { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 14px; letter-spacing: 0.09em; text-transform: uppercase; }
+    .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 32px; }
+    .src { font-size: 0.71rem; color: var(--muted); padding: 4px 0; border-bottom: 1px solid rgba(37,37,56,0.5); }
+    .fn { color: var(--accent); font-size: 0.72rem; }
+
+    .game-sep { height: 28px; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="top-nav">
+  <a href="#intro">Overview</a>
+  <a href="#sw">Summoners War</a>
+  <a href="#archero2">Archero 2</a>
+  <a href="#survivor">Survivor.io</a>
+  <a href="#wittle">Wittle Defender</a>
+  <a href="#capy">Capybara Go</a>
+  <a href="#afk">AFK Arena</a>
+  <a href="#raid">Raid: Shadow Legends</a>
+  <a href="#patterns">Patterns</a>
+  <a href="#principles">Design Principles</a>
+</nav>
+
+<!-- HEADER -->
+<header class="page-header">
+  <div class="eyebrow">Lila Games · Design Reference</div>
+  <h1>Meta Progression in High-Revenue Mobile Games</h1>
+  <p class="subtitle">A concrete breakdown of what deep meta-progression looks like in practice — and how it links to monetization — to inform pitch design decisions at Lila Games.</p>
+  <div class="tag-row">
+    <span class="tag tag-p">8 Games Analyzed</span>
+    <span class="tag tag-b">Systems · Monetization · Bond Strength</span>
+    <span class="tag tag-g">Design Inspiration</span>
+  </div>
+</header>
+
+<!-- INTRO -->
+<section class="wrap" id="intro">
+  <div class="eyebrow-sm">What We Mean</div>
+  <div class="sec-heading">Meta Progression</div>
+  <p class="sec-sub">Persistent progress that accumulates between play sessions — gear, heroes, runes, pets — and creates long-term investment beyond individual runs or matches.</p>
+
+  <div class="loop">
+    <div class="ls"><div class="ico">🎮</div><div class="lbl">Play session</div><div class="sub">Run / battle / idle</div></div>
+    <div class="la">→</div>
+    <div class="ls"><div class="ico">💎</div><div class="lbl">Earn resources</div><div class="sub">Drops, currencies</div></div>
+    <div class="la">→</div>
+    <div class="ls"><div class="ico">⚔️</div><div class="lbl">Upgrade meta</div><div class="sub">Gear, heroes, runes</div></div>
+    <div class="la">→</div>
+    <div class="ls"><div class="ico">📈</div><div class="lbl">More powerful</div><div class="sub">Clear harder content</div></div>
+    <div class="la">→</div>
+    <div class="ls"><div class="ico">⏳</div><div class="lbl">Hit a wall</div><div class="sub">Time gate or gap</div></div>
+    <div class="la">→</div>
+    <div class="ls"><div class="ico">💳</div><div class="lbl">Spend or wait</div><div class="sub">IAP surfaces here</div></div>
+  </div>
+
+  <div class="intro-grid">
+    <div class="ib">
+      <div class="il">Why it matters</div>
+      <h3>Meta depth predicts ARPU</h3>
+      <p>Per-player revenue correlates with the number and depth of meta systems. More optimization layers = longer engagement = more lifetime spending. See the companion presentation for data.</p>
+    </div>
+    <div class="ib">
+      <div class="il">The pattern</div>
+      <h3>Every system is a spending surface</h3>
+      <p>Each meta layer (gear, runes, heroes, pets) creates its own resource bottleneck and its own IAP entry point. Systems compound — they don't just add.</p>
+    </div>
+    <div class="ib">
+      <div class="il">For designers</div>
+      <h3>Meta survives any core loop</h3>
+      <p>Capybara Go has near-zero active gameplay. Survivor.io is a twin-stick shooter. Summoners War is turn-based. The meta loop functions independently of genre — it's a separate design dimension.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- ======================== SUMMONERS WAR ======================== -->
+<div class="game-sep"></div>
+<section class="wrap-game" id="sw">
+  <div class="game-card" style="--gc: #f0a830;">
+    <div class="gh">
+      <div class="gtb">
+        <h2>Summoners War: Sky Arena</h2>
+        <div class="gm"><strong>Com2uS</strong> · 2014 · Turn-based RPG</div>
+        <div class="gtags">
+          <span class="gtag">Monster Collection</span><span class="gtag">6-Slot Rune System</span>
+          <span class="gtag">PvP Meta</span><span class="gtag">10+ Years Retention</span>
+        </div>
+      </div>
+      <div class="rev"><div class="ra">$3B+</div><div class="rl">lifetime IAP ¹</div></div>
+    </div>
+
+    <div class="gb">
+      <div class="sc">
+        <div class="ct">Meta Progression Systems</div>
+        <div class="gimg-pair">
+          <img src="sw_runes.jpg" class="gimg" loading="lazy" alt="Summoners War rune slots" />
+          <img src="sw_monsters.jpg" class="gimg" loading="lazy" alt="Summoners War monster collection" />
+        </div>
+
+        <div class="si">
+          <div class="sn">⬡ Monster Collection (Gacha)</div>
+          <div class="sd">1,000+ monsters across 5 elemental attributes (Fire, Water, Wind, Light, Dark). Pulled via scroll types: Unknown Scrolls (low tier, 300 mana), Mystical Scrolls (primary farming scroll, 10,000 mana equivalent), Legendary Scrolls (rare, guaranteed 5★). A Summon Mileage system accumulates points with each pull; 2,000 mileage points can be exchanged in the Mileage Shop for a natural 5★ (Fire/Water/Wind) — this is a separate currency accumulation path, not a sequential pull counter. Each monster is starred 1–5★ from the scroll pool, then must be starred further via fodder sacrifice.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">⬡ Rune System — The Core Depth Layer</div>
+          <div class="sd">6 rune slots per monster. Slots 1/3/5 have fixed main stats (ATK, DEF, HP). Slots 2/4/6 have variable main stats — slot 2 is the only source of SPD main stat, the most coveted stat in the game. Rune grades 1–6★; endgame targets 6★. Enhancement: +0 to +15; a substat is added or upgraded at +3, +6, +9, and +12 (4 substats total at max) — the +15 step boosts only the main stat. Substats roll from a pool (ATK, DEF, HP, SPD, Crit Rate, Crit DMG, ACC, RES). 23 rune set types, grouped as 2-piece or 4-piece — e.g. Violent 4-piece (22% chance for an extra turn after action) is among the most farmed. Replacing runes requires spending Crystal currency, making optimization itself a recurring spending trigger.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">⭐ Awakening + Skill Enhancement</div>
+          <div class="sd">Monsters can be awakened using essences farmed from dedicated dungeon halls (Halls of Water, Fire, etc.). Awakened form unlocks improved stats, new skills, or new passives — and a new name. Specific skills can be leveled by sacrificing duplicate monsters, adding another collection depth layer.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">⚔️ Living PvP Meta</div>
+          <div class="sd">PvP tier lists shift with patches. The "optimal" team composition is never permanent — ensuring engaged, competitive players are never done investing. This meta instability is a retention and spending driver, not a bug.</div>
+        </div>
+      </div>
+
+      <div class="mc">
+        <div class="ct">Monetization Model</div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Crystals (premium):</strong> used for scroll summons, energy refills, and rune removal above a power threshold. Rune removal cost makes optimization a spending event — not just acquisition.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Crystal packs:</strong> ~72 Crystals for $3.99, up to ~2,400 Crystals for $139.99 (current pricing; was $2.99/$99.99 at launch). Single monster summon costs ~75 Crystals directly.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Annuity packs:</strong> $4.99 and $29.99 packs delivering rewards over 15 days rather than all at once — daily re-engagement tied to spending.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Energy refills:</strong> expand daily dungeon farming capacity. Used heavily by competitive players optimizing rune drops.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Mana Stones (soft):</strong> rune enhancement consumes large quantities — a second soft-currency bottleneck that slows F2P optimization without requiring cash.</div></div>
+        <div class="mon-imgs"><img src="sw_summon.jpg" class="mon-img" loading="lazy" alt="Summoners War summon screen" /></div>
+        <div class="mc-foot">F2P viable for PvE content · Competitive PvP is largely pay-gated at the top ranks</div>
+      </div>
+    </div>
+
+    <div class="bond">
+      <div class="bl"><div class="blab">Meta–Monetization Bond</div><div class="btit">Maximum (PvP) / Moderate (PvE)</div></div>
+      <div class="bdots"><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div></div>
+      <div class="bdesc">Spending buys better monsters (gacha) and faster rune optimization (Crystal removal). Rune substats are RNG-gated — there is no such thing as a "perfectly runed" monster. Top PvP is effectively pay-to-win at the competitive extreme.</div>
+    </div>
+
+    <div class="insight">
+      <div class="ilab">Design Insight</div>
+      <p>The rune removal cost is an underrated mechanic: it makes <em>experimenting with optimization</em> a spending event. Players don't just pay to acquire — they pay to try configurations. This transforms the meta itself into an ongoing IAP surface, not a one-time acquisition purchase.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== ARCHERO 2 ======================== -->
+<div class="game-sep"></div>
+<section class="wrap-game" id="archero2">
+  <div class="game-card" style="--gc: #e84060;">
+    <div class="gh">
+      <div class="gtb">
+        <h2>Archero 2</h2>
+        <div class="gm"><strong>Habby</strong> · Global launch January 2025 · Action Roguelite</div>
+        <div class="gtags">
+          <span class="gtag">Hero Collection</span><span class="gtag">Gear Sets</span>
+          <span class="gtag">Rune Sockets</span><span class="gtag">Same Gameplay → Deeper Meta</span>
+        </div>
+      </div>
+      <div class="rev"><div class="ra">$8M</div><div class="rl">in first 11 days ²</div></div>
+    </div>
+
+    <div class="gb">
+      <div class="sc">
+        <div class="ct">Meta Progression Systems</div>
+        <img src="archero_gear.png" class="gimg" loading="lazy" alt="Archero 2 hero equipment screen" />
+
+        <div class="si">
+          <div class="sn">⚔️ Expanded Equipment (6 Slots + Sets)</div>
+          <div class="sd">Weapon, Amulet, Helmet, Ring, Armor, Boots. Rarity ladder: Common → Uncommon → Rare → Epic → Legendary → Mythic. Key addition: gear sets — wearing 2 or 4 pieces from the same set (Oracle, Dragon Knight, Destruction, Griffin) activates meaningful combat bonuses, creating optimization decisions beyond raw rarity. Gear also has a persistent Level (boosted with Gear Scrolls + Gold) that stays with the slot even when items are swapped.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">🦸 Hero Collection</div>
+          <div class="sd">Multiple distinct heroes with unique mechanics that genuinely change playstyle — not just stat variants. Top-tier heroes (Thor, Demon King Atreus) are heavily IAP-gated or require very long F2P investment. Each hero has a dedicated persistent skill tree, creating per-hero investment that compounds with collection breadth.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">💎 Rune Sockets</div>
+          <div class="sd">Gear pieces can be socketed with runes for additional stat bonuses — a third optimization layer on top of gear rarity and level. Combined with gear set bonuses, this creates multi-dimensional gear decisions (set bonus + rune bonus + level), pushing the optimization ceiling well above Archero 1.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">🏰 Guild System + Seasonal Content</div>
+          <div class="sd">Cooperative guild events (Monster Invasion, Seal Battle) drive social retention. Rotating seasonal content resets spending opportunity without wiping player progress.</div>
+        </div>
+      </div>
+
+      <div class="mc">
+        <div class="ct">Monetization Model</div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Top-tier hero acquisition (Thor, Demon King Atreus):</strong> obtained through limited-time events; accelerating acquisition or reaching them on a typical timeline requires significant gem spending. The clearest pay gate — top heroes are effectively unavailable to F2P players on any reasonable timeline without event participation.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Gear chest pulls:</strong> Obsidian Chests (guaranteed Epic in 9 draws); Chromatic Chests (guaranteed S-tier Epic in 50 draws). Gem-purchased.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Battle Pass:</strong> standard ($9.99) and premium ($29.99) tiers. Season-based with hero shard rewards.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Privilege Cards (subscription):</strong> daily gems + ad-free; stacks with one-time purchases to create recurring revenue alongside episodic spending.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Newbie packs:</strong> 3 heavily discounted entry tiers to activate spending habits early in the player lifecycle.</div></div>
+        <div class="mon-imgs"><img src="archero2_iap.jpg" class="mon-img" loading="lazy" alt="Archero 2 IAP store" /></div>
+        <div class="mc-foot">Hero acquisition is hard pay-gated at top tier · Gear farmable F2P but spending accelerates meaningfully</div>
+      </div>
+    </div>
+
+    <div class="bond">
+      <div class="bl"><div class="blab">Meta–Monetization Bond</div><div class="btit">Tight</div></div>
+      <div class="bdots"><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot off"></div></div>
+      <div class="bdesc">Hero acquisition is the primary pay gate. Gear sets and rune sockets create ongoing optimization spending. Each meta system (heroes, sets, runes) is an independent spending surface — they compound rather than overlap.</div>
+    </div>
+
+    <div class="insight">
+      <div class="ilab">Design Insight — Same Gameplay, 9× Revenue</div>
+      <p>Archero 2 uses the same map generation engine as Archero 1. Core gameplay is nearly identical. The 9× faster launch revenue is explained entirely by deeper meta: hero collection adds a gacha surface; gear sets add optimization spending; rune sockets add a third layer. Every meta system added is simultaneously a retention hook and a monetization surface — they are the same thing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== SURVIVOR.IO ======================== -->
+<div class="game-sep"></div>
+<section class="wrap-game" id="survivor">
+  <div class="game-card" style="--gc: #30c070;">
+    <div class="gh">
+      <div class="gtb">
+        <h2>Survivor.io</h2>
+        <div class="gm"><strong>Habby</strong> · 2022 · Twin-stick Shooter / Roguelite</div>
+        <div class="gtags">
+          <span class="gtag">Equipment + Chip System</span><span class="gtag">Pets</span>
+          <span class="gtag">Skill Evolutions</span><span class="gtag">Hybrid IAP/IAA</span>
+        </div>
+      </div>
+      <div class="rev"><div class="ra">$500M+</div><div class="rl">lifetime IAP ³</div></div>
+    </div>
+
+    <div class="gb">
+      <div class="sc">
+        <div class="ct">Meta Progression Systems</div>
+        <img src="survivor_equipment.jpg" class="gimg" loading="lazy" alt="Survivor.io equipment screen" />
+
+        <div class="si">
+          <div class="sn">⚔️ Equipment + Tech Parts (Chip) System</div>
+          <div class="sd">Multiple equipment slots for weapons, helmets, armor, and accessories. Gear is enhanced via Tech Parts (chips): same-type chips fuse into higher-quality versions, creating a persistent upgrade ladder outside runs. Equipment and Tech Parts are independent upgrade chains with their own resource bottlenecks — two parallel meta grinds from one core system.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">🐾 Pet System</div>
+          <div class="sd">Collectible companions with passive combat bonuses. Pets are upgradeable and provide meaningful stat contributions — collection breadth has value beyond aesthetics.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">⚡ Skill Evolution System</div>
+          <div class="sd">Within runs, specific weapon + support skill combinations trigger evolution into unique powerful forms (e.g., Lightning Emitter + Energy Drink = evolved form). Meta-knowledge of which evolutions exist creates deep player engagement without persistent unlocks — players invest cognitively in a build theory layer that keeps them researching and returning.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">🧪 Permanent Stat Upgrades</div>
+          <div class="sd">Research trees and survivor-specific stat upgrades accumulate outside runs. Compounding power growth rewards consistent play — and creates friction (spending pressure) when progression stalls.</div>
+        </div>
+      </div>
+
+      <div class="mc">
+        <div class="ct">Monetization Model</div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Gold Piggy Bank:</strong> players passively earn gems during play; paying "cracks" the piggy to collect them. Framed as retrieving what you've already earned — reduces perceived cost. One of the more psychologically sophisticated IAP mechanics in the genre.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Supply Keys + Equipment Keys:</strong> unlock better gear; sold in recurring daily packs. Creates habitual daily spend touchpoints without feeling like a hard paywall.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Survivor Pass:</strong> $19.99. Energy, equipment designs, patrol coins, supply keys, and gems at the paid tier.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Quick Patrol:</strong> 300 min of passive rewards via one rewarded ad; additional slots via purchase. Bridges IAA and IAP smoothly.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Revenue split:</strong> ~50% IAP / ~50% IAA — deliberately balanced for wider audience reach at lower CPIs. <span class="fn">†</span></div></div>
+        <div class="mon-imgs"><img src="survivor_shop.jpg" class="mon-img" loading="lazy" alt="Survivor.io shop" /></div>
+        <div class="mc-foot">Most F2P-friendly Habby title · Paying saves time, rarely hard-gates content</div>
+      </div>
+    </div>
+
+    <div class="bond">
+      <div class="bl"><div class="blab">Meta–Monetization Bond</div><div class="btit">Moderate</div></div>
+      <div class="bdots"><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot off"></div><div class="bdot off"></div></div>
+      <div class="bdesc">Equipment and pets matter meaningfully, but core content is accessible F2P. Active gameplay skill partially closes the power gap — good players can outperform spenders in many situations. Tradeoff: lower ARPU than later Habby titles, but significantly wider audience.</div>
+    </div>
+
+    <div class="insight">
+      <div class="ilab">Design Insight</div>
+      <p>Even with active, skill-based gameplay, the meta layer is what drives D30+ retention. Active gameplay brings players back daily; equipment and pet progression gives them a reason to keep logging in past the first week. The hybrid IAP/IAA split is a deliberate choice — lower ARPU, much wider reach. Both models are valid; they optimize for different targets.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== WITTLE DEFENDER ======================== -->
+<div class="game-sep"></div>
+<section class="wrap-game" id="wittle">
+  <div class="game-card" style="--gc: #20b8d8;">
+    <div class="gh">
+      <div class="gtb">
+        <h2>Wittle Defender</h2>
+        <div class="gm"><strong>Habby</strong> · Global launch June 2025 · Tower Defense / Roguelite</div>
+        <div class="gtags">
+          <span class="gtag">5-Hero Squad</span><span class="gtag">Per-Hero Gear (6 Slots)</span>
+          <span class="gtag">Per-Hero Rune System</span><span class="gtag">Team Treasures</span>
+        </div>
+      </div>
+      <div class="rev"><div class="ra">$10M</div><div class="rl">first month ⁴</div></div>
+    </div>
+
+    <div class="gb">
+      <div class="sc">
+        <div class="ct">Meta Progression Systems</div>
+        <div class="gimg-pair">
+          <img src="wd_screen4.png" class="gimg" loading="lazy" alt="Wittle Defender hero roster" />
+          <img src="wd_gear.jpg" class="gimg" loading="lazy" alt="Wittle Defender gear upgrade" />
+        </div>
+
+        <div class="si">
+          <div class="sn">👥 Squad System (5 Heroes Simultaneously)</div>
+          <div class="sd">Players field a squad of 5 heroes at once — not a single hero like Archero. Each hero has unique elemental affinities, roles (melee/ranged/support), and distinct skill sets. Hero slots are leveled independently; swapping any hero into a leveled slot inherits that slot's upgrade level, enabling flexible roster rotation without restarting investment.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">⚔️ Per-Hero Equipment (6 Slots)</div>
+          <div class="sd">Each of the 5 squad heroes has 6 gear slots with two independent upgrade axes: gear Level (via Enhanced Sight resource) and Refine value (via Azure Essence). Gear level is slot-bound, not item-bound — swapping gear doesn't lose upgrade progress. A gear set system activates bonuses when matching-type pieces are equipped on the same hero.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">⬡ Per-Hero Rune System</div>
+          <div class="sd">Each hero has rune slots (at least 2 rows, unlocked progressively) for stat-boosting runes with main stats and substats — directly inspired by Summoners War. With a rapidly growing hero roster (nearly 100 at launch, expanding post-launch), the total optimization space is heroes × gear slots × rune slots: effectively infinite. Every new hero acquired multiplies the meta depth rather than adding to it linearly.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">🏆 Team-Level Treasures (6 Slots)</div>
+          <div class="sd">Treasures operate at the squad level — not per-hero. 6 treasure slots provide passive buffs to the whole squad and can be merged to higher rarities from better dungeons. An additional meta layer that exists independently of hero- and gear-level progression.</div>
+        </div>
+      </div>
+
+      <div class="mc">
+        <div class="ct">Monetization Model</div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Hero gacha:</strong> primary spending vector. Specific heroes required for starring-up; Shards are the main bottleneck. Duplicates needed for ascension create perpetual collection pressure.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Rune shard packs:</strong> rune farming possible via Guild co-op but paid packs dramatically accelerate it. Per-hero rune investment means there's always another hero worth fully runing — the spending space scales with roster size.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Battle Pass + seasonal content:</strong> multi-tier passes delivering upgrade materials and hero shards.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Revenue split: ~76–80% IAP / 20–24% IAA</strong> — a deliberate shift from Habby's earlier hybrid model. Smaller, higher-spending player base; Asia-centric geographic split (Taiwan 28%, China 20%, South Korea 14%). <span class="fn">⁴</span></div></div>
+        <div class="mon-imgs"><img src="wd_gacha.jpg" class="mon-img" loading="lazy" alt="Wittle Defender gacha" /></div>
+        <div class="mc-foot">High spend depth · Community reports monetization friction · Intentionally targets paying core audience</div>
+      </div>
+    </div>
+
+    <div class="bond">
+      <div class="bl"><div class="blab">Meta–Monetization Bond</div><div class="btit">Tight</div></div>
+      <div class="bdots"><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot off"></div></div>
+      <div class="bdesc">Per-hero rune architecture multiplies meta depth with roster size. Adding one new hero doesn't add 1 unit of depth — it adds a full rune optimization project. Hero gacha + rune spending are two independent vectors that grow together as collection expands.</div>
+    </div>
+
+    <div class="insight">
+      <div class="ilab">Design Insight — Multiplicative Depth</div>
+      <p>The per-hero rune system is architecturally key: meta depth here is multiplicative, not additive. If each hero has 6 gear slots each with 6 rune slots, adding a new hero doesn't add 1 unit of depth — it adds 36 rune configurations. More heroes = more rune investment space = more spending surfaces, simultaneously. This is the Summoners War formula applied to a squad-based game.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== CAPYBARA GO ======================== -->
+<div class="game-sep"></div>
+<section class="wrap-game" id="capy">
+  <div class="game-card" style="--gc: #d8a020;">
+    <div class="gh">
+      <div class="gtb">
+        <h2>Capybara Go</h2>
+        <div class="gm"><strong>Habby</strong> · 2024 · AFK Idle Adventure</div>
+        <div class="gtags">
+          <span class="gtag">AFK / No Active Gameplay</span><span class="gtag">Pet Gacha (21K+ Summons)</span>
+          <span class="gtag">12-Tier Gear Ladder</span><span class="gtag">Polarization + Specialization</span>
+        </div>
+      </div>
+      <div class="rev"><div class="ra">$109M+</div><div class="rl">lifetime IAP ⁵</div></div>
+    </div>
+
+    <div class="gb">
+      <div class="sc">
+        <div class="ct">Meta Progression Systems</div>
+        <div class="gimg-pair">
+          <img src="capy_screen2.jpg" class="gimg" loading="lazy" alt="Capybara Go gear upgrade screen" />
+          <img src="capy_pets.png" class="gimg" loading="lazy" alt="Capybara Go pets" />
+        </div>
+
+        <div class="si">
+          <div class="sn">⚔️ Equipment (6 Slots, 12 Rarity Tiers)</div>
+          <div class="sd">Weapon, Armor, 2 Rings, 2 Accessories. Rarity ladder: Common → Great → Rare → Epic → Epic+1/+2 → Legendary → Legendary+1/+2/+3 → Mythic → Mythic+1/+2/+3/+4 → SS (Immortal) → SSS (Arcana). Enhancement uses Power Stones + Equipment Designs; reaching Level 70 costs ~7,200 Power Stones + ~1,060 Designs. A refund-on-downgrade mechanic returns all resources when items are downgraded, enabling experimentation without total loss — reducing friction for optimization spending. Late-game: Inheritance to Tier 2 extends the ceiling further.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">🐾 Pet System (Gacha, 6 Tiers, Infinite Grind)</div>
+          <div class="sd">Pet rarity tiers: Great → Rare → Epic → Legendary → Mythic → Immortal. Cumulative summons required to unlock each tier: 30 → 130 → 370 → 1,570 → 5,470 → 21,270. An Immortal-tier pet requires over 21,000 total cumulative summons — the most explicit infinite grind loop in any Habby title. Within each tier, duplicate pets are used for star-up upgrades.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">⚡ Polarization + Specialization Systems (Late-Game)</div>
+          <div class="sd">Polarization (added v1.8.11): affixes on gear that stack additively with existing stats and interact with the hero Specialization system for multiplicative endgame gains. Specialization (v1.8.8): a second awakening layer requiring completed Inheritance tree + active Polarization + dedicated resources. These systems ensure endgame players always have a next target — the meta ceiling perpetually recedes.</div>
+        </div>
+      </div>
+
+      <div class="mc">
+        <div class="ct">Monetization Model</div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Pet Gacha (primary):</strong> Immortal tier requires 21,270+ cumulative summons. Paying compresses years of F2P grinding into weeks. Each pet tier is a distinct spending milestone that feels like a meaningful upgrade.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Monthly Pass (~$9.99) + Season Pass (~$9.99–$14.99):</strong> recurring revenue from committed players. Multiple simultaneous passes are common at mid-tier spending.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Gear enhancement packs:</strong> Power Stones and Equipment Designs sold in bundles, directly tied to gear advancement speed.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>VIP system:</strong> direct stat multipliers for subscribers — one of the more explicit power-subscription systems in the genre.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Peak revenue:</strong> ~$800K/day IAP before US market inclusion (Sensor Tower, November 2024); peak monthly IAP reached ~$33M in December 2024 post-US-launch (AppMagic). <span class="fn">⁵</span> 7 identified independent spending vectors at soft launch.</div></div>
+        <div class="mon-imgs"><img src="capy_chest.jpg" class="mon-img" loading="lazy" alt="Capybara Go chest opening" /></div>
+        <div class="mc-foot">"Social Casino RPG fusion" (industry analysts) · Maximum monetization density</div>
+      </div>
+    </div>
+
+    <div class="bond">
+      <div class="bl"><div class="blab">Meta–Monetization Bond</div><div class="btit">Maximum</div></div>
+      <div class="bdots"><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div></div>
+      <div class="bdesc">No active gameplay means 100% of player engagement is meta progression. Every second in the game is spent watching meta systems advance or planning the next upgrade. Spending = faster meta = stronger sense of progress. The entire game is a monetized meta loop.</div>
+    </div>
+
+    <div class="insight">
+      <div class="ilab">Design Insight — The Pure Meta Experiment</div>
+      <p>Capybara Go is proof that active gameplay is not required for high revenue. With near-zero player input, $109M+ validates that what players pay for is the <em>meta systems</em> — not the core gameplay. The Polarization and Specialization layers ensure that even the most invested players always have a next target that requires fresh spending to reach efficiently.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== AFK ARENA ======================== -->
+<div class="game-sep"></div>
+<section class="wrap-game" id="afk">
+  <div class="game-card" style="--gc: #9060d0;">
+    <div class="gh">
+      <div class="gtb">
+        <h2>AFK Arena</h2>
+        <div class="gm"><strong>Lilith Games</strong> · 2019 · Idle RPG</div>
+        <div class="gtags">
+          <span class="gtag">Hero Ascension Chain</span><span class="gtag">Signature Items</span>
+          <span class="gtag">Gear T1 → T3</span><span class="gtag">Resonance Leveling</span>
+        </div>
+      </div>
+      <div class="rev"><div class="ra">$1.5B+</div><div class="rl">lifetime IAP ⁶</div></div>
+    </div>
+
+    <div class="gb">
+      <div class="sc">
+        <div class="ct">Meta Progression Systems</div>
+        <img src="afk_ascension.jpg" class="gimg" loading="lazy" alt="AFK Arena hero ascension" />
+
+        <div class="si">
+          <div class="sn">👾 Hero Collection + Ascension Chain</div>
+          <div class="sd">160+ heroes across 8 factions (Lightbearers, Maulers, Wilders, Graveborn, Celestials, Hypogeans, Dimensionals, and Draconis) with unique roles and ultimates. Ascension tiers: Rare → Rare+ → Elite → Elite+ → Legendary → Legendary+ → Mythic → Mythic+ → Ascended (1★–5★). Level cap scales with tier, maxing at 240 for Ascended heroes. Reaching Ascended 5★ for a general-faction hero requires 18 Elite copies. Sacrifice mechanic: heroes burned as fodder return their spent resources to inventory — reducing total-loss anxiety around the gacha.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">💎 Signature Items (SI+0 → SI+30)</div>
+          <div class="sd">Each hero has a unique Signature Item unlocked by acquiring enough copies, then powered up to SI+30 by sacrificing additional copies. Meaningful power unlocks at SI+10, +20, +30. This ties hero gacha spending to a per-hero progression axis beyond initial ascension — creating a reason to keep pulling for heroes you already own.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">⚔️ Gear System (T1 → T3) + Faction Alignment</div>
+          <div class="sd">Faction-aligned gear gives +30% bonus to gear stats (Rare+ and above). T1 is craftable early game. T2 is Legendary/Mythic quality. T3 is created from 5★ factioned T2 gear + a T3 Stone, and gains stats tailored to a specific chosen hero — personalized investment per hero that further increases attachment. Gear Resonance auto-raises all equipped gear to a set tier, reducing per-hero management overhead at midgame.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">📊 Resonance Leveling + Furniture System</div>
+          <div class="sd">Resonating Crystal raises the shared team level cap by 5 per Ascended hero — every Ascended hero contributes +5 to the cap, so every pull towards ascension is a team-wide power upgrade. Furniture: up to 9 pieces per hero with set bonuses — a final per-hero investment layer at endgame that ensures top players always have something to pursue.</div>
+        </div>
+      </div>
+
+      <div class="mc">
+        <div class="ct">Monetization Model</div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Diamond packs ($4.99–$99.99):</strong> used for summon scrolls and hero-specific recruitment. 10-pull costs 2,700 Diamonds; hundreds to thousands of pulls may be needed for a specific Ascended hero.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Monthly subscription cards ($4.99 / $14.99 per month):</strong> daily Diamond delivery over 30 days. Both tiers stackable — heavy spenders typically hold both simultaneously.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Battle Pass (Regal Rewards): $24.99, 49-day season</strong> — one of the longer-duration passes in the genre, creating an extended spend commitment that keeps players engaged across nearly two months.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>VIP system (levels 0–20):</strong> VIP 10 achievable F2P; VIP 20 requires very heavy spending. Daily Diamond bonuses scale with VIP level, creating a compounding advantage for long-term spenders.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Time-gated bundles (Voyager's Set):</strong> 14-day countdown offers at $0.99–$99.99 create urgency without permanent hard paywalls.</div></div>
+        <div class="mon-imgs"><img src="afk_summon.jpg" class="mon-img" loading="lazy" alt="AFK Arena summon" /></div>
+        <div class="mc-foot">Idle mechanics cushion F2P experience · Top competitive content favors heavy spenders on Signature Items</div>
+      </div>
+    </div>
+
+    <div class="bond">
+      <div class="bl"><div class="blab">Meta–Monetization Bond</div><div class="btit">Moderate–Tight</div></div>
+      <div class="bdots"><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot off"></div></div>
+      <div class="bdesc">Hero ascension (requiring duplicate copies) is the primary bottleneck spending unlocks. Idle AFK rewards provide steady F2P progression — a relatively gentle early curve. Signature Items create a secondary reason to spend on already-owned heroes, meaning spending doesn't stop at acquisition.</div>
+    </div>
+
+    <div class="insight">
+      <div class="ilab">Design Insight — Make Every Pull Feel Meaningful</div>
+      <p>The Resonating Crystal mechanic is smart: every Ascended hero raises the shared team level cap by +5, meaning every pull contributes to overall power even if the hero isn't immediately useful on the frontline. This eliminates the "wasted pull" feeling that drives frustration churn in pure gacha games — and lowers psychological resistance to continued pulling.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== RAID ======================== -->
+<div class="game-sep"></div>
+<section class="wrap-game" id="raid">
+  <div class="game-card" style="--gc: #c03040;">
+    <div class="gh">
+      <div class="gtb">
+        <h2>Raid: Shadow Legends</h2>
+        <div class="gm"><strong>Plarium</strong> · 2018 · Turn-based RPG</div>
+        <div class="gtags">
+          <span class="gtag">700+ Champions</span><span class="gtag">50+ Artifact Sets</span>
+          <span class="gtag">Per-Champion Masteries</span><span class="gtag">Extreme ARPU</span>
+        </div>
+      </div>
+      <div class="rev"><div class="ra">$1.2B+</div><div class="rl">lifetime IAP ⁷</div></div>
+    </div>
+
+    <div class="gb">
+      <div class="sc">
+        <div class="ct">Meta Progression Systems</div>
+        <img src="raid_artifacts.jpg" class="gimg" loading="lazy" alt="Raid: Shadow Legends artifacts" />
+
+        <div class="si">
+          <div class="sn">👾 Champion Collection (700+)</div>
+          <div class="sd">700+ champions across multiple factions. Summoned via shard types: Mystery Shards (free tier), Ancient Shards (primary paying vehicle), Void Shards (Void-faction exclusive), Sacred Shards (guaranteed Legendary). Rank-up: 1★ → 6★ by sacrificing same-rank fodder in the Tavern; each rank returns champion to Level 1 with a higher stat ceiling. Core endgame content requires 6★ champions, creating a resource grind that spending compresses.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">⚔️ Artifact System (6 + 3 Slots, 60+ Sets)</div>
+          <div class="sd">6 equipment slots: Weapon (ATK fixed), Helmet (HP fixed), Shield (DEF fixed), Gauntlets (variable: ATK%, DEF%, HP%, Crit Rate, Crit DMG), Chestplate (variable: ATK%, DEF%, HP%, ACC, RES), Boots (variable including SPD). Plus 3 Accessories: Ring, Amulet, Banner. Enhancement: +0 to +16; every +4 adds or upgrades a substat (4 substats max at +16). Over 50 artifact set types (exact count varies by source; detailed community guides enumerate 47–55), each from specific dungeon sources — Speed set (2-piece, +12% SPD) is the most universally sought. RNG substats create an effectively infinite optimization ceiling.</div>
+        </div>
+
+        <div class="si">
+          <div class="sn">🧪 Masteries + Great Hall + Faction Wars</div>
+          <div class="sd">Per-champion mastery trees (offense + defense/support sides) require Minotaur's Labyrinth dungeon grinding — a dedicated per-champion resource grind that takes hours per champion. Great Hall: account-wide faction stat bonuses upgraded with Arena gold medals — persistent background progression. Faction Wars: requires dedicated champion collections per faction, incentivizing collection breadth far beyond just one "main team." Speed set is a 2-piece set granting +12% SPD — among the most universally sought sets in the game.</div>
+        </div>
+      </div>
+
+      <div class="mc">
+        <div class="ct">Monetization Model</div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Ancient Shards (primary):</strong> ~$1 per shard in bundles. For a specific Legendary needed for a team comp, hundreds of pulls may be required — no pity guarantee for specific champions.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Bundle tiers (~$0.99–$99.99):</strong> personalized bundles based on account spend history and age. ~$29.99 bundle = 4 Ancient + 2 Void + 1 Sacred Shard + 1,000 Gems + Silver.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Gems:</strong> convert to Silver (artifact leveling), Energy (dungeon runs), Arena tokens. Artifact RNG pushes energy spending — more runs = more chances at good substat rolls.</div></div>
+        <div class="mi"><div class="md"></div><div class="mt"><strong>Revenue concentration:</strong> US is the dominant market. ~$11–13M/month (early 2025, Udonis/AppMagic; more recent estimates lower, ~$5M/month). <span class="fn">⁷</span> Driven by a relatively small number of extreme spenders — one of the highest per-whale revenues in mobile gaming.</div></div>
+        <div class="mon-imgs"><img src="raid_summon.jpg" class="mon-img" loading="lazy" alt="Raid: Shadow Legends shard summon" /></div>
+        <div class="mc-foot">F2P viable for casual PvE · Competitive Arena is very low F2P viability at the top</div>
+      </div>
+    </div>
+
+    <div class="bond">
+      <div class="bl"><div class="blab">Meta–Monetization Bond</div><div class="btit">Maximum</div></div>
+      <div class="bdots"><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div><div class="bdot on"></div></div>
+      <div class="bdesc">Champion acquisition is pay-gated at Legendary tier. Artifact RNG creates a two-stage loop: acquire the champion (gacha spend), then gear the champion optimally (artifact farming + energy spend). Stage 2 has no ceiling — artifact substats never reach "perfect."</div>
+    </div>
+
+    <div class="insight">
+      <div class="ilab">Design Insight — The Two-Stage Spending Loop</div>
+      <p>Raid's architecture is fundamentally more lucrative than a single-stage model: (1) acquire the right champion — gacha spend; (2) gear the champion optimally — artifact farming + energy spend. Stage 2 is infinite: RNG substats mean no champion is ever perfectly geared. This is the architecture behind some of the highest per-player revenue figures in mobile gaming, and the template that Summoners War pioneered a decade earlier.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- COMPARISON TABLE -->
+<section class="wrap">
+  <div class="eyebrow-sm">At a Glance</div>
+  <div class="sec-heading">System Comparison</div>
+  <p class="sec-sub">How meta depth and monetization tightness compare across all eight games.</p>
+
+  <table class="ctab">
+    <thead>
+      <tr>
+        <th>Game</th>
+        <th>Meta Layers</th>
+        <th>IAP → Power</th>
+        <th>Primary Spend Vector</th>
+        <th>Revenue Snapshot</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="gc2" style="border-left:3px solid #f0a830;">Summoners War</td>
+        <td>Collection · 6-slot rune system · Awakening · Skill enhance</td>
+        <td>Maximum (PvP) / Moderate (PvE)</td>
+        <td>Crystals → Scrolls + Rune removal</td>
+        <td>$20M+/month (sustained floor, 2016–18) ¹</td>
+      </tr>
+      <tr>
+        <td class="gc2" style="border-left:3px solid #e84060;">Archero 2</td>
+        <td>Hero collection · Gear sets · Rune sockets · Per-hero skill trees</td>
+        <td>Tight</td>
+        <td>Hero gacha + Gear chest pulls</td>
+        <td>$8M (first 11 days, Jan 2025) ²</td>
+      </tr>
+      <tr>
+        <td class="gc2" style="border-left:3px solid #30c070;">Survivor.io</td>
+        <td>Equipment · Tech parts · Pets · Permanent upgrades</td>
+        <td>Moderate</td>
+        <td>Gold Piggy + Supply keys</td>
+        <td>~$5–6M/month (mid-2024) ³</td>
+      </tr>
+      <tr>
+        <td class="gc2" style="border-left:3px solid #20b8d8;">Wittle Defender</td>
+        <td>5-hero squad · Per-hero gear · Per-hero runes · Team treasures</td>
+        <td>Tight</td>
+        <td>Hero gacha + Rune packs</td>
+        <td>$10M (first month, June 2025) ⁴</td>
+      </tr>
+      <tr>
+        <td class="gc2" style="border-left:3px solid #d8a020;">Capybara Go</td>
+        <td>Gear (12 tiers) · Pets (6 tiers, 21K+ summons) · Polarization · Specialization</td>
+        <td>Maximum</td>
+        <td>Pet gacha + Gear bundles + VIP</td>
+        <td>~$33M/month IAP (peak month, AppMagic) ⁵</td>
+      </tr>
+      <tr>
+        <td class="gc2" style="border-left:3px solid #9060d0;">AFK Arena</td>
+        <td>Hero collection · Ascension · Signature items · Gear T1–T3 · Furniture</td>
+        <td>Moderate–Tight</td>
+        <td>Summon scrolls (Diamond packs)</td>
+        <td>$105M (Jan 2020, peak month) ⁶</td>
+      </tr>
+      <tr>
+        <td class="gc2" style="border-left:3px solid #c03040;">Raid: Shadow Legends</td>
+        <td>700+ champions · 50+ artifact sets · Per-champion masteries · Great Hall · Faction Wars</td>
+        <td>Maximum</td>
+        <td>Ancient / Sacred Shards</td>
+        <td>$11–13M/month (early 2025, Udonis/AppMagic) ⁷</td>
+      </tr>
+      <tr>
+        <td class="gc2" style="border-left:3px solid #5060b8;">Granblue Fantasy</td>
+        <td>Character collection · Weapon grid system · Class / job progression · Element affinity</td>
+        <td>Tight</td>
+        <td>Crystal draws (SSR gacha)</td>
+        <td>~$31M/month avg (2015 peak year, derived) ⁸</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.72rem; color:var(--muted); margin-top:9px;">Revenue snapshots use the most informative available metric per game — figures are not from the same lifecycle point and are not directly comparable. All are analyst estimates (Sensor Tower / AppMagic / App Annie) unless otherwise noted; not studio-confirmed. See footnotes.</p>
+</section>
+
+<hr class="div">
+
+<!-- PATTERNS -->
+<section class="wrap" id="patterns">
+  <div class="eyebrow-sm">What They Share</div>
+  <div class="sec-heading">Cross-Game Patterns</div>
+  <p class="sec-sub">Six design patterns that appear across every high-revenue game studied — not coincidences.</p>
+
+  <div class="pgrid">
+    <div class="pc">
+      <span class="pi">🔗</span>
+      <h3>Collection + Upgrade Chain</h3>
+      <p>The universal loop: collect a unit (gacha) → level it → ascend/star it → equip gear → enhance gear → optimize gear stats. Each step requires resources. Each step is a spending surface. The chain never ends — there is always a next step above the current one.</p>
+      <div class="pex"><span class="px">All 8 games</span></div>
+    </div>
+
+    <div class="pc">
+      <span class="pi">🎰</span>
+      <h3>RNG as a Spending Engine</h3>
+      <p>Whether it's summoning (will I get the legendary?) or artifact substat rolls (will I roll SPD?), randomness drives both engagement and spending. The near-miss creates the same pull as a slot machine — players feel perpetually one roll away from their target. The actual probability is irrelevant; the feeling of proximity is what matters.</p>
+      <div class="pex"><span class="px">Summoners War</span><span class="px">Raid</span><span class="px">Capybara Go</span><span class="px">AFK Arena</span></div>
+    </div>
+
+    <div class="pc">
+      <span class="pi">∞</span>
+      <h3>No Optimization Ceiling</h3>
+      <p>The "perfect" configuration is never achievable. There is always a better substat roll, a higher enhancement level, a more powerful hero variant. High-spending players — who generate the majority of IAP — stay engaged for years specifically because there is always more to pursue. Games with a visible ceiling churn these players fastest.</p>
+      <div class="pex"><span class="px">Summoners War (rune RNG)</span><span class="px">Raid (artifact RNG)</span><span class="px">Capybara Go (Polarization)</span></div>
+    </div>
+
+    <div class="pc">
+      <span class="pi">💱</span>
+      <h3>Multi-Currency Layering</h3>
+      <p>Every game uses 3–7+ distinct currencies (gems, coins, shards, energy, materials, tokens) to create separate spending entry points at different price sensitivities — and to obscure the real cash value of progress. A player who would hesitate to spend $5 directly will spend 500 gems without hesitation if the conversion is opaque enough.</p>
+      <div class="pex"><span class="px">All 8 games</span></div>
+    </div>
+
+    <div class="pc">
+      <span class="pi">👥</span>
+      <h3>Social Visibility of Meta Power</h3>
+      <p>Guild wars, PvP rankings, clan boss damage charts, and leaderboards make power gaps visible to others. When a player's meta progress is socially legible, spending pressure increases — no one wants to be the weakest link in their guild. Social context transforms a private optimization hobby into a competitive activity.</p>
+      <div class="pex"><span class="px">Summoners War (Arena)</span><span class="px">Raid (Arena)</span><span class="px">Wittle Defender (Guild Wars)</span><span class="px">AFK Arena</span></div>
+    </div>
+
+    <div class="pc">
+      <span class="pi">⏱️</span>
+      <h3>Energy as Controlled Friction</h3>
+      <p>Time-gated stamina creates a daily play cap that separates "premium pace" from "free pace." Paying removes friction at a recurring, concrete moment. This is not about making the game worse for free players — it's about creating a daily point where spending feels like a reasonable exchange for a specific, tangible benefit.</p>
+      <div class="pex"><span class="px">Archero (12 min/point)</span><span class="px">Survivor.io (patrol)</span><span class="px">Raid (energy)</span><span class="px">AFK Arena</span></div>
+    </div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- PRINCIPLES -->
+<section class="wrap" id="principles">
+  <div class="eyebrow-sm">For Lila's Design Team</div>
+  <div class="sec-heading">Design Principles</div>
+  <p class="sec-sub">What to carry into new project pitches — not as a checklist, but as a lens for evaluating meta depth early in design.</p>
+
+  <div class="pgrid2">
+    <div class="pcard">
+      <div class="pnum">01</div>
+      <div>
+        <h3>Every meta system is a monetization surface — add them deliberately</h3>
+        <p>Each new layer (gear, runes, heroes, pets) is not just a retention hook — it's an independent spending surface. Adding a rune system isn't just "more depth" — it's adding an optimization bottleneck that players will pay to resolve faster. Scope meta systems intentionally, knowing each one has monetization implications alongside design ones.</p>
+      </div>
+    </div>
+
+    <div class="pcard">
+      <div class="pnum">02</div>
+      <div>
+        <h3>Design a receding horizon, not a ceiling</h3>
+        <p>Games that let players feel "done" lose their highest-spending players first. The optimization ceiling should always be technically reachable but practically perpetually out of reach. Late-game systems (Polarization, SI+30, SS-Grade) exist specifically to recede the horizon for players approaching the previous cap — not to add content, but to extend lifetime.</p>
+      </div>
+    </div>
+
+    <div class="pcard">
+      <div class="pnum">03</div>
+      <div>
+        <h3>Make depth multiplicative, not additive</h3>
+        <p>If your game has heroes and gear, having gear per hero creates (heroes × gear slots) optimization space — exponential, not linear. Wittle Defender's per-hero rune system is the clearest example: adding one new hero adds a full rune optimization project. Design systems that interact rather than just stack — multiplicative depth is what separates games with 3-month lifetimes from games with 3-year lifetimes.</p>
+      </div>
+    </div>
+
+    <div class="pcard">
+      <div class="pnum">04</div>
+      <div>
+        <h3>The meta layer is independent of core gameplay genre</h3>
+        <p>Capybara Go has no meaningful player input. Survivor.io is a twin-stick shooter. Summoners War is turn-based. Raid is dungeon RPG. The meta loop (collect → upgrade → optimize) functions independently of the active gameplay beneath it. Don't constrain meta design to genre conventions — the meta is its own product, layered on top of whatever core loop makes sense.</p>
+      </div>
+    </div>
+
+    <div class="pcard">
+      <div class="pnum">05</div>
+      <div>
+        <h3>Make every duplicate pull feel like progress, not waste</h3>
+        <p>AFK Arena's Resonance Crystal (each Ascended hero raises the team level cap) and Signature Items (copies power up SI) ensure that pulling a hero you already own is never wasted. Design systems where duplicates of owned heroes or items have a consumption path that feels meaningful — this dramatically reduces gacha frustration and increases pull frequency in long-term players.</p>
+      </div>
+    </div>
+
+    <div class="pcard">
+      <div class="pnum">06</div>
+      <div>
+        <h3>Frame spending as claiming, not purchasing</h3>
+        <p>Survivor.io's Gold Piggy mechanic (you "collected" gems passively — paying cracks the piggy to retrieve them) reduces purchase friction by reframing payment as retrieval, not expenditure. The psychological shift from "I'm buying" to "I'm claiming what I already earned" is significant and measurable in conversion rates. Design IAP touchpoints around this framing wherever the game logic supports it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- SOURCES -->
+<footer class="sources">
+  <h3>Sources &amp; Footnotes</h3>
+  <div class="sgrid">
+    <div class="src">¹ Summoners War $20M+/month sustained floor (2016–2018) — Sensor Tower blog, September 2018; $3B+ lifetime — Com2uS self-reported (10th anniversary press release, June 2024; reported by PocketGamer.biz, WN Hub, mobidictum). Vendor self-reported; not independently verified by Sensor Tower or AppMagic.</div>
+    <div class="src">² Archero 2 $8M in first 11 days — AppMagic data, reported by Game World Observer, January 2025</div>
+    <div class="src">³ Survivor.io ~$5–6M/month (mid-2024) — GamesForum podcast; $500M+ lifetime — WN Hub citing IAP data, mid-2024</div>
+    <div class="src">⁴ Wittle Defender $10M first month + 76–80% IAP split — AppMagic data, reported by PocketGamer.biz and Lancaric Substack, July 2025</div>
+    <div class="src">⁵ Capybara Go ~$33M/month peak IAP (AppMagic, December 2024 post-US-launch). Pre-US-launch soft-launch figure: ~$800K/day IAP (Sensor Tower, cited by Gamigion, November 4 2024). $109M+ lifetime confirmed via AppMagic / PocketGamer.biz.</div>
+    <div class="src">⁶ AFK Arena $105M in January 2020 (peak month) — AppMagic data, cited by Udonis; $1.5B+ lifetime — AppMagic, reported by PocketGamer.biz, April 2026</div>
+    <div class="src">⁷ Raid $11–13M/month (early 2025) — AppMagic data cited by Udonis; more recent estimates (early 2026) are lower (~$5M/month). US is dominant market; geographic % sourced to Udonis/AppMagic but not independently confirmed. $1.2B+ lifetime — AppMagic.</div>
+    <div class="src">⁸ Granblue Fantasy ~$31M/month avg (2015 peak year) — derived from $375M annual figure (Kantan Games / App Annie, via PocketGamer "$1B club" feature). Figure is an average across the peak year, not a directly reported peak month. Note on platform: Granblue Fantasy's iOS and Android apps are browser wrappers — all transactions route through DeNA's Mobage billing regardless of access method (mobile app or desktop browser). Standard app store trackers (App Annie/Sensor Tower) do not capture this revenue through conventional IAP tracking; the $375M figure from Kantan Games likely draws on Japanese market research that includes Mobage billing. Not independently verifiable from Cygames financial disclosures.</div>
+    <div class="src">† Survivor.io IAP/IAA split — Gamigion ("Survivor.io: The Progressive Monetization Masterclass")</div>
+    <div class="src">Summoners War systems — Summoners War fandom wiki; PocketGamer monetization analysis; community rune guides</div>
+    <div class="src">Archero 2 systems — Theria Games gear guide; Some Selected Stories teardown; Habby patch notes</div>
+    <div class="src">Capybara Go systems — Game Vault wiki; NiaMeowDB Polarization/Specialization guide; Theria Games pet guide</div>
+    <div class="src">Wittle Defender systems — BlueStacks beginner guide; Power Up Ready review; Lancaric monetization analysis</div>
+    <div class="src">AFK Arena systems — AFK.guide ascension page; Udonis monetization analysis; Deconstructor of Fun (2019)</div>
+    <div class="src">Raid systems — InTeleria gear guide; HellHades P2W and purchasing guides; Udonis monetization breakdown</div>
+    <div class="src" style="grid-column: 1 / -1; border-bottom: none;">All revenue figures are analyst estimates (Sensor Tower / AppMagic / App Annie) and are not studio-confirmed. Figures reflect data available as of cited dates and may have changed. Revenue snapshots are not from the same lifecycle point and are not directly comparable across games.</div>
+  </div>
+</footer>
+
+</body>
+</html>
+
+
